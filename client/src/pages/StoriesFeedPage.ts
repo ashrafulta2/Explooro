@@ -85,7 +85,7 @@ export default function StoriesFeedPage(root: HTMLElement, ctx: PageContext = {}
           campaign_id: ad.campaign_id,
           title_en: ad.campaign_name || 'Sponsored Spotlight',
           title_bn: ad.campaign_name || 'স্পন্সরড স্পটলাইট',
-          image_url_desktop: ad.creative?.image_url || 'https://placehold.co/1200x400?text=Sponsored',
+          image_url_desktop: ad.creative?.image_url || '/placeholder-product.svg',
           target_link: ad.creative?.target_url || '#',
           isSponsored: true
         });

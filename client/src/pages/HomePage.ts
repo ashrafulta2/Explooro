@@ -446,7 +446,7 @@ export default function HomePage(root: HTMLElement, { navigate }: PageContext) {
               title_bn: ad.campaign_name || 'Sponsored Category Ad',
               price: 999.00,
               special_price: 799.00,
-              main_image: ad.creative?.image_url || 'https://placehold.co/400x400?text=Category+AD',
+              main_image: ad.creative?.image_url || '/placeholder-product.svg',
               isSponsored: true,
               store: { shop_name: 'Sponsored Store' }
             }));

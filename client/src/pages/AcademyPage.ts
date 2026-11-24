@@ -126,7 +126,7 @@ export default function AcademyPage(root: HTMLElement, ctx: PageContext = {}) {
 
       card.innerHTML = `
         <div class="academy-card__cover">
-          <img src="${course.cover_image_url || 'https://placehold.co/600x300'}" alt="${title}" />
+          <img src="${course.cover_image_url || '/placeholder-product.svg'}" alt="${title}" />
           <span class="badge badge--sm badge--primary academy-card__level">${course.difficulty_level || 'BEGINNER'}</span>
           ${isCompleted ? `<span class="badge badge--sm badge--success academy-card__done">🏆 100% COMPLETE</span>` : ''}
         </div>

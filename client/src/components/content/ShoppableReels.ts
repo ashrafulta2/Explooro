@@ -230,7 +230,7 @@ export function ShoppableReels({ onBuyProduct = null }: { onBuyProduct?: ((produ
     let productCardHtml = '';
     if (prod) {
       const media = Array.isArray(prod.media) ? prod.media[0] : null;
-      const imgSrc = media?.url || 'https://placehold.co/100x100';
+      const imgSrc = media?.url || '/placeholder-product.svg';
       productCardHtml = `
         <div class="pinned-product-card reels__product">
           <img src="${imgSrc}" alt="${prodTitle}" class="reels__product-img" />

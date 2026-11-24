@@ -184,7 +184,7 @@ export default function FollowingFeedPage(root: HTMLElement, { navigate }: PageC
           slug: ad.creative?.target_url?.split('/').pop() || '',
           shop_name: ad.campaign_name || 'Sponsored Store',
           bio: ad.creative?.description || '',
-          logo_url: ad.creative?.image_url || 'https://placehold.co/80x80?text=AD',
+          logo_url: ad.creative?.image_url || '/placeholder-product.svg',
           is_sponsored: true
         }));
         feedData.suggested_stores = [...adStores, ...feedData.suggested_stores];
