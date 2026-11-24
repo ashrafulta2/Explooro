@@ -277,7 +277,7 @@ export default function BannersManagerPage(root: HTMLElement) {
       const card = document.createElement('div');
       card.className = 'editor-banner-item';
       card.innerHTML = `
-        <img src="${banner.image_url_desktop}" alt="${banner.title_en}" class="editor-banner-item__preview" />
+        <img src="${banner.image_url_desktop}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${banner.title_en}" class="editor-banner-item__preview" />
         <div class="editor-banner-item__body">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <span class="badge ${banner.slot === 'HOMEPAGE_HERO' ? 'badge--primary' : 'badge--neutral'} font-mono text-xs font-bold">

@@ -619,7 +619,7 @@ export default function EditorDashboardPage(root: HTMLElement, { navigate, query
               ${banners.map((b) => `
                 <tr data-id="${b.id}">
                   <td>
-                    <img src="${b.image_url_desktop}" alt="${b.title_en}" style="width: 70px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle);" />
+                    <img src="${b.image_url_desktop}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${b.title_en}" style="width: 70px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle);" />
                   </td>
                   <td>
                     <div style="font-weight: 800; font-size: 13px; color: var(--text-primary);">${b.title_en}</div>
@@ -686,7 +686,7 @@ export default function EditorDashboardPage(root: HTMLElement, { navigate, query
           row.style.border = '1px solid var(--border-subtle)';
           row.innerHTML = `
             <div style="display: flex; align-items: center; gap: 12px;">
-              <img src="${s.cover_image_url}" alt="${s.title_en}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;" />
+              <img src="${s.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${s.title_en}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;" />
               <div>
                 <div style="font-weight: 800; font-size: 13px; color: var(--text-primary);">${s.title_en}</div>
                 <div class="text-xs text-muted">by ${s.author_name} • 👁️ ${s.view_count || 0} views • ${formatDate(s.published_at)}</div>

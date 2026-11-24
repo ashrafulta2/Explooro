@@ -171,7 +171,7 @@ export default function StoriesFeedPage(root: HTMLElement, ctx: PageContext = {}
 
         ${story.cover_image_url ? `
           <div class="rounded-xl overflow-hidden h-64 bg-surface-subtle">
-            <img src="${story.cover_image_url}" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
+            <img src="${story.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
           </div>
         ` : ''}
 
@@ -189,10 +189,10 @@ export default function StoriesFeedPage(root: HTMLElement, ctx: PageContext = {}
               ${products.map((p) => {
                 const pTitle = lang === 'bn' ? (p.title_bn || p.title_en) : (p.title_en || p.title_bn);
                 const media = Array.isArray(p.media) ? p.media[0] : null;
-                const imgSrc = media?.url || 'https://placehold.co/80x80';
+                const imgSrc = media?.url || '/placeholder-product.svg';
                 return `
                   <div class="border rounded-xl p-3 bg-surface-subtle flex items-center justify-between gap-3">
-                    <img src="${imgSrc}" alt="${pTitle}" class="w-12 h-12 rounded-lg object-cover" />
+                    <img src="${imgSrc}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${pTitle}" class="w-12 h-12 rounded-lg object-cover" />
                     <div class="flex-1 min-w-0">
                       <h5 class="text-xs font-bold truncate m-0">${pTitle}</h5>
                       <div class="font-mono text-xs font-bold text-primary">৳${p.retail_price?.toLocaleString()}</div>

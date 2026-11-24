@@ -278,7 +278,7 @@ export default function AcademyManagerPage(root: HTMLElement) {
       const card = document.createElement('div');
       card.className = 'editor-course-card';
       card.innerHTML = `
-        <img src="${course.cover_image_url}" alt="${course.title_en}" class="editor-course-card__cover" />
+        <img src="${course.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${course.title_en}" class="editor-course-card__cover" />
         <div class="editor-course-card__body">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <span class="badge ${course.difficulty_level === 'BEGINNER' ? 'badge--success' : 'badge--primary'} font-mono font-bold text-xs">

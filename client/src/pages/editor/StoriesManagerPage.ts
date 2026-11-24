@@ -358,7 +358,7 @@ export default function StoriesManagerPage(root: HTMLElement) {
         card.className = 'editor-story-card';
         card.innerHTML = `
           <div style="position: relative;">
-            <img src="${story.cover_image_url}" alt="${story.title_en}" class="editor-story-card__cover" />
+            <img src="${story.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${story.title_en}" class="editor-story-card__cover" />
             <span class="editor-story-card__badge-overlay">👁️ ${story.view_count || 0} views</span>
           </div>
 
@@ -431,7 +431,7 @@ export default function StoriesManagerPage(root: HTMLElement) {
         card.className = 'editor-story-card';
         card.innerHTML = `
           <div style="position: relative;">
-            <img src="${reel.thumbnail_url}" alt="${reel.caption_en}" class="editor-story-card__cover" />
+            <img src="${reel.thumbnail_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${reel.caption_en}" class="editor-story-card__cover" />
             <span class="editor-story-card__badge-overlay">▶ ${reel.duration_seconds}s • ❤️ ${reel.likes_count}</span>
           </div>
 
