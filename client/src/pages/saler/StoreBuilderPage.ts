@@ -14,6 +14,7 @@ import { Switch } from '../../components/ui/Switch.ts';
 import { Modal } from '../../components/ui/Modal.ts';
 import { Skeleton } from '../../components/ui/Skeleton.ts';
 import { formatExplooroBrandText, ICONS } from '../../components/ui/icons.ts';
+import { resolveProductImage } from '../../components/product/ProductCard.ts';
 import { toast } from '../../services/toast.ts';
 import { showActionResult } from '../../components/guide/ActionResult.ts';
 import { t, getLanguage } from '../../services/i18n.ts';
@@ -752,19 +753,26 @@ export default function StoreBuilderPage(root: HTMLElement, { navigate }: PageCo
               imgPlaceholder.style.alignItems = 'center';
               imgPlaceholder.style.justifyContent = 'center';
               imgPlaceholder.style.fontSize = '20px';
+              imgPlaceholder.style.overflow = 'hidden';
 
-              if (item.images && item.images.length > 0) {
-                const img = document.createElement('img');
-                img.src = item.images[0];
-                img.alt = item.title_en || 'Product';
-                img.style.width = '100%';
-                img.style.height = '100%';
-                img.style.objectFit = 'cover';
-                img.style.borderRadius = 'var(--radius-xs)';
-                imgPlaceholder.append(img);
-              } else {
+              // WHY: `images` holds {url, is_primary} objects, not strings. Using
+              // images[0] as the src gave "[object Object]", a broken image whose
+              // alt text spilled out of the card. resolveProductImage reads every
+              // shape the catalog sends, the same way ProductCard does.
+              const img = document.createElement('img');
+              img.src = resolveProductImage(item);
+              img.alt = item.title_en || 'Product';
+              img.loading = 'lazy';
+              img.decoding = 'async';
+              img.style.width = '100%';
+              img.style.height = '100%';
+              img.style.objectFit = 'cover';
+              img.style.borderRadius = 'var(--radius-xs)';
+              img.addEventListener('error', () => {
+                img.remove();
                 imgPlaceholder.textContent = '🛍️';
-              }
+              }, { once: true });
+              imgPlaceholder.append(img);
 
               const tEl = document.createElement('p');
               tEl.className = 'text-xs';
@@ -776,7 +784,8 @@ export default function StoreBuilderPage(root: HTMLElement, { navigate }: PageCo
               const pEl = document.createElement('p');
               pEl.className = 'text-xs text-brand font-bold';
               pEl.style.margin = 'var(--space-1) 0 0';
-              pEl.textContent = `৳${(item.custom_retail_price || item.default_retail_price || item.price || 0).toLocaleString()}`;
+              // WHY: prices arrive as NUMERIC strings ("1250.00"); toLocaleString on a string adds no separators.
+              pEl.textContent = `৳${Number(item.custom_retail_price || item.default_retail_price || item.price || 0).toLocaleString('en-US')}`;
 
               card.append(imgPlaceholder, tEl, pEl);
               itemsRow.append(card);

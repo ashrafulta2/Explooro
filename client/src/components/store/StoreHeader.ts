@@ -62,6 +62,11 @@ export function StoreHeader({
     const img = document.createElement('img');
     img.src = store.logo_url || `/api/v1/media/stream/${store.logo_key}`;
     img.alt = shopName;
+    // WHY: a dead logo URL would otherwise paint the alt text over the avatar circle.
+    img.addEventListener('error', () => {
+      img.remove();
+      avatar.textContent = shopName.charAt(0).toUpperCase();
+    }, { once: true });
     avatar.append(img);
   } else {
     avatar.textContent = shopName.charAt(0).toUpperCase();
