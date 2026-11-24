@@ -490,7 +490,7 @@ async function renderStreamDiscoveryList(container, navigate) {
           id: `ad_${ad.campaign_id}`,
           title: ad.campaign_name || 'Sponsored Live',
           description: ad.creative?.description || '',
-          cover_image: ad.creative?.image_url || '/placeholder-product.svg',
+          cover_image: ad.creative?.image_url || '/placeholder-wide.svg',
           status: 'LIVE', // Can also be SCHEDULED if needed
           host_name: 'Sponsored Store',
           store_name: 'Sponsored Store',

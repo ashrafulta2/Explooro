@@ -85,7 +85,7 @@ export default function StoriesFeedPage(root: HTMLElement, ctx: PageContext = {}
           campaign_id: ad.campaign_id,
           title_en: ad.campaign_name || 'Sponsored Spotlight',
           title_bn: ad.campaign_name || 'স্পন্সরড স্পটলাইট',
-          image_url_desktop: ad.creative?.image_url || '/placeholder-product.svg',
+          image_url_desktop: ad.creative?.image_url || '/placeholder-wide.svg',
           target_link: ad.creative?.target_url || '#',
           isSponsored: true
         });
@@ -171,7 +171,7 @@ export default function StoriesFeedPage(root: HTMLElement, ctx: PageContext = {}
 
         ${story.cover_image_url ? `
           <div class="rounded-xl overflow-hidden h-64 bg-surface-subtle">
-            <img src="${story.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-product.svg'" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
+            <img src="${story.cover_image_url}" onerror="this.onerror=null;this.src='/placeholder-wide.svg'" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
           </div>
         ` : ''}
 
