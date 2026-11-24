@@ -103,10 +103,10 @@ export function LiveStreamCard({ stream, onWatchClick }: LiveStreamCardOptions):
     <div class="live-stream-card__thumb-wrapper">
       <img 
         class="live-stream-card__thumb" 
-        src="${stream.cover_image || '/placeholder-product.png'}" 
+        src="${stream.cover_image || '/placeholder-product.svg'}" 
         alt="${stream.title}"
         loading="lazy"
-        onerror="this.src='/placeholder-product.png'"
+        onerror="this.src='/placeholder-product.svg'"
       />
       <div class="live-stream-card__scrim"></div>
       <div class="live-stream-card__badge-top">

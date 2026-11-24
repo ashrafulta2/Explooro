@@ -237,7 +237,7 @@ export default function ReviewsPage(root: HTMLElement, { navigate }: PageContext
       content.appendChild(video);
     } else {
       const img = document.createElement('img');
-      img.src = mediaItem.url || '/media/placeholder.webp';
+      img.src = mediaItem.url || '/placeholder-product.svg';
       img.alt = 'Customer Review Photo';
       content.appendChild(img);
     }
@@ -397,7 +397,7 @@ export default function ReviewsPage(root: HTMLElement, { navigate }: PageContext
 
         card.innerHTML = `
           <div class="ugc-media-card__media-wrap">
-            <img class="ugc-media-card__img" src="${m.url || '/media/placeholder.webp'}" alt="${title}" loading="lazy" />
+            <img class="ugc-media-card__img" src="${m.url || '/placeholder-product.svg'}" alt="${title}" loading="lazy" />
             <div class="ugc-media-card__badge">
               ${m.media_kind === 'VIDEO' ? '🎥 Video' : '📸 Photo'}
             </div>

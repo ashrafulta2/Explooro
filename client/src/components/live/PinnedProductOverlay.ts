@@ -50,7 +50,7 @@ export function PinnedProductOverlay({ product, onBuyClick, onClose }: PinnedPro
         <span>${t('live.pinned_deal') || 'LIVE DEAL'}</span>
       </div>
       <div class="pinned-card__content">
-        <img class="pinned-card__img" src="${product.main_image || product.image_url || '/placeholder-product.png'}" alt="${title}" onerror="this.src='/placeholder-product.png'" />
+        <img class="pinned-card__img" src="${product.main_image || product.image_url || '/placeholder-product.svg'}" alt="${title}" onerror="this.src='/placeholder-product.svg'" />
         <div class="pinned-card__info">
           <h4 class="pinned-card__title">${title}</h4>
           <div class="pinned-card__pricing">

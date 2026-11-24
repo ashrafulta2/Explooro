@@ -236,7 +236,7 @@ export default function SalerOrdersPage(root: HTMLElement, { navigate }: PageCon
             ${(ord.items || []).map((item) => `
               <div class="saler-order-item-row">
                 <div class="flex items-center gap-3">
-                  <img src="${item.image_url || '/placeholder-product.png'}" alt="${item.title_en}" class="saler-order-item-thumb" />
+                  <img src="${item.image_url || '/placeholder-product.svg'}" alt="${item.title_en}" class="saler-order-item-thumb" />
                   <div>
                     <div class="font-bold text-sm text-foreground">${isBn ? (item.title_bn || item.title_en) : item.title_en}</div>
                     <div class="text-xs text-muted">Qty: ${item.qty} × Retail ৳${item.retail_price}</div>

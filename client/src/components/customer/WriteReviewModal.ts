@@ -26,7 +26,7 @@ export function openWriteReviewModal({ item = null, existingReview = null, onSav
   const productTitle = isBn
     ? (existingReview?.product_title_bn || item?.product_title_bn || 'পণ্য')
     : (existingReview?.product_title_en || item?.product_title_en || 'Product');
-  const productImage = existingReview?.product_image || item?.product_image || '/media/placeholder.webp';
+  const productImage = existingReview?.product_image || item?.product_image || '/placeholder-product.svg';
   const storeName = existingReview?.store_ref || item?.store_name || 'Verified Explooro Partner';
 
   let currentRating = existingReview?.rating || 5;

@@ -516,7 +516,7 @@ export default function UnifiedInboxPage(root: HTMLElement) {
         .map((p, idx) => {
           const title = esc(isBn && p.title_bn ? p.title_bn : p.title_en);
           const price = (p.custom_retail_price || p.default_retail_price || 3500).toFixed(2);
-          const img = esc(p.image_url || '/demo-product.jpg');
+          const img = esc(p.image_url || '/placeholder-product.svg');
           return `
             <label class="product-picker-item ${idx === 0 ? 'selected' : ''}">
               <input type="radio" name="selected_prod" value="${esc(p.id)}" ${idx === 0 ? 'checked' : ''} />

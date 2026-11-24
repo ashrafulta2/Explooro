@@ -185,7 +185,7 @@ export function ReviewCard({
             ${images
               .map(
                 (img, idx) => `
-              <img src="${img}" alt="Preview ${idx + 1}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-subtle, #e2e8f0);" onerror="this.src='/placeholder-product.png'"/>
+              <img src="${img}" alt="Preview ${idx + 1}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-subtle, #e2e8f0);" onerror="this.src='/placeholder-product.svg'"/>
             `
               )
               .join('')}

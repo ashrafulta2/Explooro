@@ -85,7 +85,7 @@ export default function LiveStudioPage(root: HTMLElement, { navigate }: PageCont
         </div>
         <div class="form-group">
           <label>Cover Banner Image URL</label>
-          <input type="text" id="stream-cover" class="input" value="/placeholder-product.png" />
+          <input type="text" id="stream-cover" class="input" value="/placeholder-product.svg" />
         </div>
         <div class="form-group">
           <label>Featured Showcase Products (Select at least 1)</label>
@@ -256,7 +256,7 @@ export default function LiveStudioPage(root: HTMLElement, { navigate }: PageCont
       const itemEl = document.createElement('div');
       itemEl.className = `studio-product-item ${isPinned ? 'is-pinned-active' : ''}`;
       itemEl.innerHTML = `
-        <img src="${prod.main_image || '/placeholder-product.png'}" alt="${prod.title_en}" class="prod-thumb" />
+        <img src="${prod.main_image || '/placeholder-product.svg'}" alt="${prod.title_en}" class="prod-thumb" />
         <div class="prod-info">
           <div class="prod-title">${prod.title_en || 'Showcase Product'}</div>
           <div class="prod-price">${formatBdt(Number(prod.base_cost || 1000) + Number(prod.wholesale_margin || 200) + 150)}</div>

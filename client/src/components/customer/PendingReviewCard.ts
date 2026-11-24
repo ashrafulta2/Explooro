@@ -35,7 +35,7 @@ export function PendingReviewCard({
 
   const img = document.createElement('img');
   img.className = 'pending-review-card__thumbnail';
-  img.src = item.product_image || '/media/placeholder.webp';
+  img.src = item.product_image || '/placeholder-product.svg';
   img.alt = productTitle;
   img.loading = 'lazy';
 

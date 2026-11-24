@@ -1039,7 +1039,7 @@ function openInStreamCheckoutDrawer(product, streamId) {
   drawerContent.className = 'in-stream-checkout-drawer';
   drawerContent.innerHTML = `
     <div class="checkout-product-summary">
-      <img src="${product.main_image || product.image_url || '/placeholder-product.png'}" alt="${prodTitle}" onerror="this.src='/placeholder-product.png'" />
+      <img src="${product.main_image || product.image_url || '/placeholder-product.svg'}" alt="${prodTitle}" onerror="this.src='/placeholder-product.svg'" />
       <div>
         <h4>${prodTitle}</h4>
         <div class="price-highlight" id="chk-price">${formatBdt(retailPrice)}</div>

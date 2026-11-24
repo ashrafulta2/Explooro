@@ -163,7 +163,7 @@ export function ClaimTimeline({
             <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
               ${claim.evidence_media.map((url, i) => `
                 <a href="${url}" target="_blank" rel="noopener noreferrer">
-                  <img src="${url}" alt="Proof ${i+1}" style="width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle);" onerror="this.src='/placeholder-img.svg'"/>
+                  <img src="${url}" alt="Proof ${i+1}" style="width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle);" onerror="this.src='/placeholder-product.svg'"/>
                 </a>
               `).join('')}
             </div>

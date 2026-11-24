@@ -69,7 +69,7 @@ function openMediaLightbox(mediaItem: ReviewMedia) {
     content.appendChild(video);
   } else {
     const img = document.createElement('img');
-    img.src = mediaItem.url || '/media/placeholder.webp';
+    img.src = mediaItem.url || '/placeholder-product.svg';
     img.alt = 'Customer Review Photo';
     content.appendChild(img);
   }
@@ -99,7 +99,7 @@ export function CustomerReviewCard({ review, onEdit, onDelete }: CustomerReviewC
 
   const thumb = document.createElement('img');
   thumb.className = 'customer-review-card__thumbnail';
-  thumb.src = review.product_image || '/media/placeholder.webp';
+  thumb.src = review.product_image || '/placeholder-product.svg';
   thumb.alt = productTitle;
   thumb.loading = 'lazy';
 
@@ -161,7 +161,7 @@ export function CustomerReviewCard({ review, onEdit, onDelete }: CustomerReviewC
 
       const img = document.createElement('img');
       img.className = 'customer-review-card__media-img';
-      img.src = m.url || review.product_image || '/media/placeholder.webp';
+      img.src = m.url || review.product_image || '/placeholder-product.svg';
       img.alt = 'Review media';
       itemEl.appendChild(img);
 

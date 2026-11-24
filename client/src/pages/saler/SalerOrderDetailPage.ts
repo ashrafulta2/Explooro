@@ -137,7 +137,7 @@ export default function SalerOrderDetailPage(root: HTMLElement, { params, naviga
         ${(order.items || []).map((item) => `
           <div class="saler-row--between p-3 rounded-xl border border-subtle bg-surface-1">
             <div class="saler-row" style="gap: 12px;">
-              <img src="${item.image_url || '/placeholder-product.png'}" alt="${item.title_en}" style="width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-subtle);" />
+              <img src="${item.image_url || '/placeholder-product.svg'}" alt="${item.title_en}" style="width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-subtle);" />
               <div>
                 <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">${isBn ? (item.title_bn || item.title_en) : item.title_en}</div>
                 <div class="text-xs text-muted">Quantity: ${item.qty}</div>

@@ -289,7 +289,7 @@ export default function MyProductsPage(root: HTMLElement, { navigate }: PageCont
       tr.innerHTML = `
         <td class="sp-cell-product">
           <div class="sp-product">
-            <img src="${escapeHtml(p.image_url || '/placeholder-product.png')}" alt="" class="sp-product__thumb" loading="lazy" width="56" height="56" />
+            <img src="${escapeHtml(p.image_url || '/placeholder-product.svg')}" alt="" class="sp-product__thumb" loading="lazy" width="56" height="56" />
             <div class="sp-product__text">
               <div class="sp-product__title" title="${title}">${title}</div>
               <div class="sp-product__supplier">${escapeHtml(p.supplier_name || '')}</div>
