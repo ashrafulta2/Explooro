@@ -22,7 +22,9 @@
  *                                                        mark and wordmark painted by scripts/ogBanner.mjs
  *   client/public/social/*.png                        — covers, channel art, post and story images for
  *                                                        Facebook, X, YouTube, LinkedIn, Instagram and
- *                                                        TikTok (sizes and safe areas: scripts/coverBanner.mjs)
+ *                                                        TikTok (sizes and safe areas: scripts/coverBanner.mjs),
+ *                                                        with the Bangla tagline drawn by a headless
+ *                                                        Edge/Chrome (scripts/socialTagline.mjs)
  *   client/public/manifest.json                      — theme_color (#ffffff) and background_color (--surface-0)
  *   client/index.html, client/public/offline.html     — theme-color meta, pre-CSS body and offline page colours
  *                                                        (scripts/pwaColors.mjs); only the hex values change
@@ -31,7 +33,8 @@
  *                                                        the running app (share images, docs, a future
  *                                                        per-store manifest swap)
  *
- * Zero dependencies, by the Dependency Policy in docs/prompt.md.
+ * Zero dependencies, by the Dependency Policy in docs/prompt.md. The social images alone need an Edge or
+ * Chrome already on the machine; without one they are skipped and the committed copies stay.
  */
 
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -43,7 +46,8 @@ import { MASTER_PRESETS, DEFAULT_MASTER_PRESET } from '../client/src/config/mast
 import { buildLogoMarkSvg, buildLogoMaskableSvg, logoColorsFromPalette, logoDarkRingsFromPalette } from '../client/src/services/logoMark.ts';
 import { renderLogoPng, encodePng } from './logoPng.mjs';
 import { renderOgBannerRgba, OG_WIDTH, OG_HEIGHT } from './ogBanner.mjs';
-import { renderCoverRgba, COVERS } from './coverBanner.mjs';
+import { renderCoverRgba, coverLayout, COVERS, TAGLINE, TAGLINE_LINE } from './coverBanner.mjs';
+import { findBrowser, drawTagline } from './socialTagline.mjs';
 import { syncPwaColors } from './pwaColors.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,10 +101,29 @@ writeFileSync(join(PUBLIC_DIR, 'og-banner.png'), encodePng(OG_WIDTH, OG_HEIGHT, 
 
 console.log(`wrote og-banner.png (${OG_WIDTH}×${OG_HEIGHT})`);
 
-mkdirSync(SOCIAL_DIR, { recursive: true });
-for (const [key, cover] of Object.entries(COVERS)) {
-  writeFileSync(join(SOCIAL_DIR, cover.file), encodePng(cover.width, cover.height, renderCoverRgba(key, bannerColors)));
-  console.log(`wrote social/${cover.file} (${cover.width}×${cover.height})`);
+// The social images carry a Bangla tagline, which only a browser can shape (scripts/socialTagline.mjs).
+// WHY skip rather than write them without it: a file with an empty gap where the tagline belongs
+// would replace a good committed copy.
+const browser = findBrowser();
+if (!browser) {
+  console.warn('skipped social/*.png: no Edge or Chrome found for the Bangla tagline (set SOCIAL_BROWSER to its path)');
+} else {
+  mkdirSync(SOCIAL_DIR, { recursive: true });
+  for (const [key, cover] of Object.entries(COVERS)) {
+    const png = drawTagline({
+      browser,
+      png: encodePng(cover.width, cover.height, renderCoverRgba(key, bannerColors)),
+      width: cover.width,
+      height: cover.height,
+      tagline: coverLayout(key).tagline,
+      lineHeight: TAGLINE_LINE,
+      text: TAGLINE,
+      color: defaultPalette.neutral[300],
+      fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+    });
+    writeFileSync(join(SOCIAL_DIR, cover.file), png);
+    console.log(`wrote social/${cover.file} (${cover.width}×${cover.height})`);
+  }
 }
 
 // The literal colours a browser needs before any CSS loads: manifest splash and toolbar, the
