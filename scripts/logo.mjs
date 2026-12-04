@@ -108,21 +108,35 @@ const browser = findBrowser();
 if (!browser) {
   console.warn('skipped social/*.png: no Edge or Chrome found for the Bangla tagline (set SOCIAL_BROWSER to its path)');
 } else {
+  // Each image comes in the dark look (the OG banner's) and a light one, `-light.png`, painted
+  // like the app's light top bar: the lightest neutral with the light-mode ring pair.
+  const lightColors = colorsFor(DEFAULT_MASTER_PRESET);
+  const looks = [
+    { suffix: '', colors: bannerColors, tagline: defaultPalette.neutral[300] },
+    {
+      suffix: '-light',
+      colors: { bg: lightColors.bg, ring1: lightColors.ring1, ring2: lightColors.ring2, text: defaultPalette.neutral[900] },
+      tagline: defaultPalette.neutral[600],
+    },
+  ];
   mkdirSync(SOCIAL_DIR, { recursive: true });
   for (const [key, cover] of Object.entries(COVERS)) {
-    const png = drawTagline({
-      browser,
-      png: encodePng(cover.width, cover.height, renderCoverRgba(key, bannerColors)),
-      width: cover.width,
-      height: cover.height,
-      tagline: coverLayout(key).tagline,
-      lineHeight: TAGLINE_LINE,
-      text: TAGLINE,
-      color: defaultPalette.neutral[300],
-      fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
-    });
-    writeFileSync(join(SOCIAL_DIR, cover.file), png);
-    console.log(`wrote social/${cover.file} (${cover.width}×${cover.height})`);
+    for (const look of looks) {
+      const file = cover.file.replace(/\.png$/, `${look.suffix}.png`);
+      const png = drawTagline({
+        browser,
+        png: encodePng(cover.width, cover.height, renderCoverRgba(key, look.colors)),
+        width: cover.width,
+        height: cover.height,
+        tagline: coverLayout(key).tagline,
+        lineHeight: TAGLINE_LINE,
+        text: TAGLINE,
+        color: look.tagline,
+        fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+      });
+      writeFileSync(join(SOCIAL_DIR, file), png);
+      console.log(`wrote social/${file} (${cover.width}×${cover.height})`);
+    }
   }
 }
 
