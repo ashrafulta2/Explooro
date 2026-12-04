@@ -59,13 +59,19 @@ function storyHtml(story, accent) {
 <div style="position:absolute;left:${left};top:${story.slotTop}px;width:${story.slotWidth}px;height:${story.slotHeight}px;box-sizing:border-box;border:5px dashed ${accent};border-radius:${story.slotHeight / 2}px"></div>`;
 }
 
+/** A 24×24 stroke icon ({ left, top, size, svg }) in `color`, the app's own stroke style. */
+function iconHtml(icon, color) {
+  return `<svg style="position:absolute;left:${icon.left}px;top:${icon.top}px;color:${color}" width="${icon.size}" height="${icon.size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</svg>`;
+}
+
 /**
  * Draws `lines` ({ lang, text, size, top, hint? }, from coverLayout) centred across `png` (bytes,
  * width × height), each in a line box `lineHeight` × size tall; returns the new PNG bytes. Bangla
  * lines use `fonts.bn`, English `fonts.en` (paths to the site's own WOFF2 files). Tagline lines take
- * `color`, the story hint `hintColor`. With `story` it also draws the sticker slot (storyHtml).
+ * `color`, the story hint `hintColor`. With `story` it also draws the sticker slot (storyHtml), with
+ * `icon` ({ left, top, size, svg }) a stroke icon in `accent` (iconHtml).
  */
-export function drawTagline({ browser, png, width, height, lines, lineHeight, fonts, color, hintColor, story, accent }) {
+export function drawTagline({ browser, png, width, height, lines, lineHeight, fonts, color, hintColor, story, accent, icon }) {
   const dir = mkdtempSync(join(tmpdir(), 'explooro-tagline-'));
   try {
     const face = (lang) => `@font-face { font-family: 'Tagline-${lang}'; src: url(data:font/woff2;base64,${readFileSync(fonts[lang]).toString('base64')}) format('woff2'); font-weight: 100 900; font-display: block; }`;
@@ -77,7 +83,7 @@ html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden
 body { background: url(data:image/png;base64,${Buffer.from(png).toString('base64')}) no-repeat 0 0 / ${width}px ${height}px; }
 p { position: absolute; left: 0; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center;
   font-weight: 600; line-height: 1; white-space: nowrap; }
-</style></head><body>${paras}${story ? storyHtml(story, accent) : ''}</body></html>`;
+</style></head><body>${paras}${story ? storyHtml(story, accent) : ''}${icon ? iconHtml(icon, accent) : ''}</body></html>`;
     const page = join(dir, 'tagline.html');
     const shot = join(dir, 'shot.png');
     writeFileSync(page, html);

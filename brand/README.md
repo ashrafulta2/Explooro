@@ -41,6 +41,16 @@ In the tables, `{a,b}` means one file for each: `cover-{dark,light}-{bn,en,bn-en
 | `post-portrait-{dark,light}-{bn,en,bn-en}.png` | 1080×1350 | Feed post, 4:5 (takes more of the feed) |
 | `story-{dark,light}-{bn,en,bn-en}.png` | 1080×1920 | Story: put the link sticker on the dashed slot |
 | `reel-cover-{dark,light}-{bn,en,bn-en}.png` | 1080×1920 | Reel cover (the grid shows the middle 3:4) |
+| `highlight-about-{dark,light}.png` | 1080×1920 | Highlight cover: About Explooro |
+| `highlight-shop-{dark,light}.png` | 1080×1920 | Highlight cover: Products and shopping |
+| `highlight-offers-{dark,light}.png` | 1080×1920 | Highlight cover: Offers and deals |
+| `highlight-flash-sale-{dark,light}.png` | 1080×1920 | Highlight cover: Flash sales |
+| `highlight-team-purchase-{dark,light}.png` | 1080×1920 | Highlight cover: Team purchases: buy together for a lower price |
+| `highlight-partner-{dark,light}.png` | 1080×1920 | Highlight cover: Become an Explooro Partner: open a shop |
+| `highlight-how-to-{dark,light}.png` | 1080×1920 | Highlight cover: How it works, questions |
+| `highlight-delivery-{dark,light}.png` | 1080×1920 | Highlight cover: Delivery |
+| `highlight-reviews-{dark,light}.png` | 1080×1920 | Highlight cover: Customer reviews |
+| `highlight-contact-{dark,light}.png` | 1080×1920 | Highlight cover: Contact and support |
 
 ## LinkedIn (`linkedin/`)
 
@@ -109,3 +119,9 @@ In the tables, `{a,b}` means one file for each: `cover-{dark,light}-{bn,en,bn-en
 | `profile-{dark,light}.png` | 640×640 | Channel or group photo (shown as a circle) |
 | `post-{dark,light}-{bn,en,bn-en}.png` | 1280×720 | Channel post image |
 | `story-{dark,light}-{bn,en,bn-en}.png` | 1080×1920 | Story |
+
+## Instagram highlight covers
+
+Post the cover as a story (or pick it from your phone when editing a highlight), then choose it as
+the highlight cover. Instagram shows a circle from the middle of the image; leave it centred.
+Name the highlight in Instagram itself: the covers carry no text.

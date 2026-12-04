@@ -13,7 +13,8 @@
  * A design is a plain object: canvas `width` × `height` and a `layout`:
  * - `row`: the mark beside the wordmark (wide canvases);
  * - `stack`: the mark above the wordmark (square and tall canvases);
- * - `mark`: the mark alone (profile pictures, which every platform crops to a circle).
+ * - `mark`: the mark alone (profile pictures, which every platform crops to a circle);
+ * - `icon`: one stroke icon alone (Instagram highlight covers), drawn by the browser step.
  * plus the wordmark's `cap`, `stroke` and `tracking`, the mark's box `markSize`, the `gap` between
  * rings and wordmark, `tagSize` / `tagGap` for the tagline (0 for none), an optional `lift` (px the
  * group sits above the middle) and `decor` marks as [centre x, centre y, size].
@@ -147,6 +148,17 @@ export function profileDesign(size) {
 }
 
 /**
+ * An Instagram highlight cover: 1080×1920, one centred picture. WHY centred and this size:
+ * Instagram crops a highlight cover to a circle across the middle of the image's width, so only the
+ * central 1080×1080 shows, at about 64 px on a phone: a single bold shape, no text, no decor.
+ * `icon` is the inner SVG of a 24×24 stroke icon (layout `icon`); without it the cover is the mark.
+ */
+export function highlightDesign(icon) {
+  if (!icon) return { width: 1080, height: 1920, layout: 'mark', markSize: 640, decor: [] };
+  return { width: 1080, height: 1920, layout: 'icon', icon, iconSize: 460, decor: [] };
+}
+
+/**
  * A logo lockup on a canvas cut tight around it (a `pad` of a quarter cap height): `row` for the
  * horizontal logo, `stack` for the stacked one. No tagline, no decor; painted on transparency.
  */
@@ -212,6 +224,9 @@ function textBlock(texts, variant, size) {
  */
 export function coverLayout(c, variant = 'bn') {
   let middle = c.height / 2 - (c.lift ?? 0);
+  if (c.layout === 'icon') {
+    return { mark: null, word: null, lines: [], icon: { left: Math.round((c.width - c.iconSize) / 2), top: Math.round(middle - c.iconSize / 2), size: c.iconSize } };
+  }
   if (c.layout === 'mark') {
     return { mark: { left: Math.round((c.width - c.markSize) / 2), top: Math.round(middle - c.markSize / 2), size: c.markSize }, word: null, lines: [] };
   }

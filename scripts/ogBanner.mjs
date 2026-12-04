@@ -191,7 +191,8 @@ export function renderBannerRgba({ width, height, mark, word, decor = [], bg, te
   for (const [cx, cy, size] of decor) {
     stampMark(out, width, height, { left: Math.round(cx - size / 2), top: Math.round(cy - size / 2), size, ring1, ring2, opacity: DECOR_OPACITY });
   }
-  stampMark(out, width, height, { ...mark, ring1, ring2, opacity: 1 });
+  // No `mark` paints the background and decor alone (an icon is drawn over it later).
+  if (mark) stampMark(out, width, height, { ...mark, ring1, ring2, opacity: 1 });
 
   // A profile picture is the mark alone.
   if (!word) return out;

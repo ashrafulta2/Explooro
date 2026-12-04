@@ -12,14 +12,33 @@
  * or Edge. Images without text (profile pictures, logos) need no browser.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { buildLogoMarkSvg } from '../client/src/services/logoMark.ts';
 import { encodePng } from './logoPng.mjs';
 import { layoutWordmark } from './ogBanner.mjs';
-import { DESIGNS as D, autoDesign, profileDesign, lockupDesign, coverLayout, renderCoverRgba, TAGLINES, TAGLINE_LINE, VARIANTS } from './coverBanner.mjs';
+import { DESIGNS as D, autoDesign, profileDesign, highlightDesign, lockupDesign, coverLayout, renderCoverRgba, TAGLINES, TAGLINE_LINE, VARIANTS } from './coverBanner.mjs';
 import { drawTagline } from './socialTagline.mjs';
+
+/**
+ * The Instagram highlight covers: [topic, icon, what the highlight holds]. The icons are the app's
+ * own (ICONS in client/src/components/ui/icons.ts), copied as path data. WHY copied, not imported:
+ * that module pulls in the UI's other services, and a brand asset should not move when a sidebar
+ * icon is redrawn. `about` has no icon: it is the mark.
+ */
+const HIGHLIGHTS = [
+  ['about', null, 'About Explooro'],
+  ['shop', '<circle cx="8" cy="21" r="1.5"></circle><circle cx="19" cy="21" r="1.5"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>', 'Products and shopping'],
+  ['offers', '<path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path><circle cx="7" cy="7" r="1" fill="currentColor"></circle>', 'Offers and deals'],
+  ['flash-sale', '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>', 'Flash sales'],
+  ['team-purchase', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>', 'Team purchases: buy together for a lower price'],
+  ['partner','<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"></path>', 'Become an Explooro Partner: open a shop'],
+  ['how-to', '<circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 2-3 4"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>', 'How it works, questions'],
+  ['delivery', '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle>', 'Delivery'],
+  ['reviews', '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>', 'Customer reviews'],
+  ['contact', '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"></path><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path>', 'Contact and support'],
+];
 
 /** A transparent mark filling its canvas (logo files, the YouTube watermark). */
 const bareMark = (size) => ({ width: size, height: size, layout: 'mark', markSize: size, decor: [] });
@@ -48,6 +67,7 @@ export const PLATFORMS = [
       ['post-portrait', D.portrait, 'Feed post, 4:5 (takes more of the feed)'],
       ['story', D.instagramStory, 'Story: put the link sticker on the dashed slot'],
       ['reel-cover', D.vertical, 'Reel cover (the grid shows the middle 3:4)'],
+      ...HIGHLIGHTS.map(([topic, icon, use]) => [`highlight-${topic}`, highlightDesign(icon), `Highlight cover: ${use}`]),
     ],
   },
   {
@@ -180,7 +200,15 @@ function readme(skipped) {
     lines.push('', `## ${p.name} (\`${p.dir}/\`)`, '', '| Files | Size | Use |', '| :--- | :--- | :--- |');
     for (const [stem, c, use, transparent] of p.items) lines.push(`| ${files(stem, c, transparent)} | ${c.width}×${c.height} | ${use} |`);
   }
-  if (skipped) lines.push('', `> ${skipped} images with text were not regenerated on the last run (no browser found).`);
+  lines.push(
+    '',
+    '## Instagram highlight covers',
+    '',
+    'Post the cover as a story (or pick it from your phone when editing a highlight), then choose it as',
+    'the highlight cover. Instagram shows a circle from the middle of the image; leave it centred.',
+    'Name the highlight in Instagram itself: the covers carry no text.',
+  );
+  if (skipped) lines.push('', `> ${skipped} images with text or an icon were not regenerated on the last run (no browser found).`);
   return lines.join('\n') + '\n';
 }
 
@@ -191,11 +219,15 @@ function readme(skipped) {
  * are. Returns { written, skipped }.
  */
 export function writeSocialKit({ outDir, looks, browser, fonts }) {
-  // WHY clear only with a browser: without one the text images are skipped, and the committed
-  // copies must survive. With one, clearing drops files a renamed or removed item left behind.
+  // WHY build in a staging folder and swap at the end (owner, 2026-12-04): a full run takes about
+  // ten minutes, and clearing the real folders first left them empty all that while, which read as
+  // a failure; a run that dies part-way also left a half kit. The swap also drops files a renamed or
+  // removed item left behind. Without a browser the text images are skipped, so there is nothing
+  // complete to swap in: the rest is written in place and the committed text images survive.
   const dirs = ['logo', ...PLATFORMS.map((p) => p.dir)];
-  if (browser) for (const d of dirs) rmSync(join(outDir, d), { recursive: true, force: true });
-  for (const d of dirs) mkdirSync(join(outDir, d), { recursive: true });
+  const build = browser ? join(outDir, '.staging') : outDir;
+  if (browser) rmSync(build, { recursive: true, force: true });
+  for (const d of dirs) mkdirSync(join(build, d), { recursive: true });
 
   let written = 0;
   let skipped = 0;
@@ -204,8 +236,8 @@ export function writeSocialKit({ outDir, looks, browser, fonts }) {
   for (const [stem, c] of LOGOS) {
     for (const [name, look] of Object.entries(looks)) {
       const colors = { ...look.colors, bg: null };
-      write(join(outDir, 'logo', `${stem}-on-${name}.png`), encodePng(c.width, c.height, renderCoverRgba(c, colors)));
-      write(join(outDir, 'logo', `${stem}-on-${name}.svg`), designSvg(c, colors));
+      write(join(build, 'logo', `${stem}-on-${name}.png`), encodePng(c.width, c.height, renderCoverRgba(c, colors)));
+      write(join(build, 'logo', `${stem}-on-${name}.svg`), designSvg(c, colors));
     }
   }
 
@@ -214,8 +246,22 @@ export function writeSocialKit({ outDir, looks, browser, fonts }) {
       for (const [name, look] of Object.entries(looks)) {
         const colors = transparent ? { ...look.colors, bg: null } : look.colors;
         const stemLook = `${stem}-${transparent ? 'on-' : ''}${name}`;
+        const { icon } = coverLayout(c);
+        if (icon) {
+          // A highlight cover: no words, so no language versions, but the icon needs the browser.
+          if (!browser) {
+            skipped++;
+            continue;
+          }
+          write(join(build, p.dir, `${stemLook}.png`), drawTagline({
+            browser, png: encodePng(c.width, c.height, renderCoverRgba(c, colors)),
+            width: c.width, height: c.height, lines: [], lineHeight: TAGLINE_LINE, fonts,
+            accent: look.colors.ring1, icon: { ...icon, svg: c.icon },
+          }));
+          continue;
+        }
         if (!hasText(c)) {
-          write(join(outDir, p.dir, `${stemLook}.png`), encodePng(c.width, c.height, renderCoverRgba(c, colors)));
+          write(join(build, p.dir, `${stemLook}.png`), encodePng(c.width, c.height, renderCoverRgba(c, colors)));
           continue;
         }
         for (const variant of Object.keys(VARIANTS)) {
@@ -223,7 +269,7 @@ export function writeSocialKit({ outDir, looks, browser, fonts }) {
             skipped++;
             continue;
           }
-          write(join(outDir, p.dir, `${stemLook}-${variant}.png`), drawTagline({
+          write(join(build, p.dir, `${stemLook}-${variant}.png`), drawTagline({
             browser,
             png: encodePng(c.width, c.height, renderCoverRgba(c, colors, variant)),
             width: c.width, height: c.height,
@@ -236,6 +282,13 @@ export function writeSocialKit({ outDir, looks, browser, fonts }) {
     }
   }
 
+  if (browser) {
+    for (const d of dirs) {
+      rmSync(join(outDir, d), { recursive: true, force: true });
+      renameSync(join(build, d), join(outDir, d));
+    }
+    rmSync(build, { recursive: true, force: true });
+  }
   writeFileSync(join(outDir, 'README.md'), readme(skipped));
   return { written, skipped };
 }

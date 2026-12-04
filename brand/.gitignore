@@ -1,0 +1,2 @@
+# scripts/socialKit.mjs builds the kit here and swaps it in at the end; a run that stops part-way leaves it.
+.staging/
