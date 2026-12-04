@@ -109,7 +109,10 @@ const lightColors = colorsFor(DEFAULT_MASTER_PRESET);
 const kit = writeSocialKit({
   outDir: join(ROOT, 'brand'),
   browser,
-  fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+  fonts: {
+    bn: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+    en: join(PUBLIC_DIR, 'fonts', 'inter-latin-variable.woff2'),
+  },
   looks: {
     dark: { colors: bannerColors, tagline: defaultPalette.neutral[300] },
     light: {

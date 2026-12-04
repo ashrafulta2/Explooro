@@ -10,7 +10,8 @@
  * browser is not a dependency of the project: nothing is installed, and the script only looks for one
  * that is already there (SOCIAL_BROWSER, or the usual Edge / Chrome install paths).
  *
- * The font is the site's own Noto Sans Bengali (client/public/fonts), so the images match the app.
+ * The fonts are the site's own (client/public/fonts): Noto Sans Bengali for Bangla, Inter for English,
+ * so the images match the app.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -48,34 +49,35 @@ function escapeHtml(text) {
 }
 
 /**
- * The Instagram story's extra parts: the hint line, a down chevron and the dashed pill that marks
- * where the link sticker goes. `accent` paints the chevron and the pill, `hintColor` the hint.
+ * The Instagram story's drawn parts: a down chevron and the dashed pill that marks where the link
+ * sticker goes, both in `accent`. The hint above them is an ordinary text line.
  */
-function storyHtml(story, { lineHeight, accent, hintColor }) {
+function storyHtml(story, accent) {
   const left = `calc(50% - ${story.slotWidth / 2}px)`;
   return `
-<p style="top:${story.hintTop}px;height:${lineHeight * story.hintSize}px;font-size:${story.hintSize}px;color:${hintColor}">${escapeHtml(story.hint)}</p>
 <div style="position:absolute;left:calc(50% - 18px);top:${story.arrowTop}px;width:26px;height:26px;border:solid ${accent};border-width:0 7px 7px 0;border-radius:3px;transform:rotate(45deg)"></div>
 <div style="position:absolute;left:${left};top:${story.slotTop}px;width:${story.slotWidth}px;height:${story.slotHeight}px;box-sizing:border-box;border:5px dashed ${accent};border-radius:${story.slotHeight / 2}px"></div>`;
 }
 
 /**
- * Draws `text` centred across `png` (bytes, width × height) in a line box that starts at
- * `tagline.top` and is `lineHeight` × `tagline.size` tall; returns the new PNG bytes. With `story`
- * it also draws the Instagram story's hint and sticker slot (storyHtml).
+ * Draws `lines` ({ lang, text, size, top, hint? }, from coverLayout) centred across `png` (bytes,
+ * width × height), each in a line box `lineHeight` × size tall; returns the new PNG bytes. Bangla
+ * lines use `fonts.bn`, English `fonts.en` (paths to the site's own WOFF2 files). Tagline lines take
+ * `color`, the story hint `hintColor`. With `story` it also draws the sticker slot (storyHtml).
  */
-export function drawTagline({ browser, png, width, height, tagline, lineHeight, text, color, fontPath, story, accent, hintColor }) {
+export function drawTagline({ browser, png, width, height, lines, lineHeight, fonts, color, hintColor, story, accent }) {
   const dir = mkdtempSync(join(tmpdir(), 'explooro-tagline-'));
   try {
-    const font = readFileSync(fontPath).toString('base64');
-    const html = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><style>
-@font-face { font-family: 'TaglineBn'; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 100 900; font-display: block; }
+    const face = (lang) => `@font-face { font-family: 'Tagline-${lang}'; src: url(data:font/woff2;base64,${readFileSync(fonts[lang]).toString('base64')}) format('woff2'); font-weight: 100 900; font-display: block; }`;
+    const langs = [...new Set(lines.map((l) => l.lang))];
+    const paras = lines.map((l) => `<p lang="${l.lang}" style="top:${l.top}px;height:${lineHeight * l.size}px;font-size:${l.size}px;font-family:'Tagline-${l.lang}',sans-serif;color:${l.hint ? hintColor : color}">${escapeHtml(l.text)}</p>`).join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+${langs.map(face).join('\n')}
 html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
 body { background: url(data:image/png;base64,${Buffer.from(png).toString('base64')}) no-repeat 0 0 / ${width}px ${height}px; }
-p { position: absolute; left: 0; top: ${tagline.top}px; width: 100%; height: ${lineHeight * tagline.size}px; margin: 0;
-  display: flex; align-items: center; justify-content: center;
-  font: 600 ${tagline.size}px/1 'TaglineBn', sans-serif; color: ${color}; white-space: nowrap; }
-</style></head><body><p>${escapeHtml(text)}</p>${story ? storyHtml(story, { lineHeight, accent, hintColor }) : ''}</body></html>`;
+p { position: absolute; left: 0; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; line-height: 1; white-space: nowrap; }
+</style></head><body>${paras}${story ? storyHtml(story, accent) : ''}</body></html>`;
     const page = join(dir, 'tagline.html');
     const shot = join(dir, 'shot.png');
     writeFileSync(page, html);

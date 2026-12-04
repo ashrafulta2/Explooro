@@ -98,7 +98,7 @@ export const DESIGNS = {
     width: 1080, height: 1920, layout: 'stack', lift: 300,
     cap: 96, stroke: 20, tracking: 11, markSize: 360, gap: 70,
     tagSize: 46, tagGap: 46,
-    story: { hint: 'নিচের লিংকে চাপুন', hintTop: 1030, hintSize: 44, arrowTop: 1112, slotTop: 1180, slotWidth: 640, slotHeight: 150 },
+    story: { hintTop: 1030, hintSize: 44, arrowTop: 1112, slotTop: 1180, slotWidth: 640, slotHeight: 150 },
     decor: [[150, 330, 90], [930, 300, 50], [160, 1500, 70], [920, 1480, 110]],
   },
   vertical: {
@@ -166,50 +166,98 @@ export function lockupDesign(layout, cap) {
 }
 
 /**
- * The Bangla line under the lockup on every social image, chosen by the owner on 2026-12-04.
- * WHY no "#১" claim: an advertised superlative has to be provable.
+ * The line under the lockup, in both languages. The Bangla was chosen by the owner on 2026-12-04;
+ * the English is its plain translation. WHY no "#১" claim: an advertised superlative has to be provable.
  */
-export const TAGLINE = 'কিনুন, শেয়ার করুন, আয় করুন';
+export const TAGLINES = { bn: 'কিনুন, শেয়ার করুন, আয় করুন', en: 'Shop, share, earn' };
 
-/** The tagline's line box, as a share of its font size: room for the matra above and ু/ূ below. */
-export const TAGLINE_LINE = 1.4;
+/** The Instagram story's hint above the link sticker slot. */
+export const STORY_HINTS = { bn: 'নিচের লিংকে চাপুন', en: 'Tap the link below' };
 
 /**
- * Where the mark, the wordmark and the tagline go on a design, centred as one group. `tagline` is
- * { top, size } (the top of a line box TAGLINE_LINE × size tall, centred across the canvas), or
- * null when the design has none; `word` is null for the mark alone.
+ * The text versions of every image with words on it (owner, 2026-12-04: "use whichever fits"):
+ * each is its lines top to bottom, [language, size as a share of the design's]. In `bn-en` the
+ * English sits under the Bangla, smaller, as the second language.
  */
-export function coverLayout(c) {
-  const middle = c.height / 2 - (c.lift ?? 0);
+export const VARIANTS = {
+  bn: [['bn', 1]],
+  en: [['en', 1]],
+  'bn-en': [['bn', 1], ['en', 0.8]],
+};
+
+/** A line box, as a share of its font size: room for the matra above and ু/ূ below. */
+export const TAGLINE_LINE = 1.4;
+
+/** The space between the two lines of a bilingual block, as a share of the first line's size. */
+const LINE_GAP = 0.12;
+
+/** A block of lines in a variant: [{ lang, text, size, offset }] (offset from the block's top) and its height. */
+function textBlock(texts, variant, size) {
+  let y = 0;
+  const lines = VARIANTS[variant].map(([lang, share], i) => {
+    if (i) y += Math.round(LINE_GAP * size);
+    const s = Math.round(share * size);
+    const line = { lang, text: texts[lang], size: s, offset: y };
+    y += TAGLINE_LINE * s;
+    return line;
+  });
+  return { lines, height: y };
+}
+
+/**
+ * Where the mark, the wordmark and the tagline go on a design in a text `variant`, centred as one
+ * group. `lines` is every text line to draw ({ lang, text, size, top }, each a line box
+ * TAGLINE_LINE × size tall, centred across the canvas): the tagline, and on the Instagram story the
+ * hint, whose block keeps its bottom just above the arrow. `word` is null for the mark alone.
+ */
+export function coverLayout(c, variant = 'bn') {
+  let middle = c.height / 2 - (c.lift ?? 0);
   if (c.layout === 'mark') {
-    return { mark: { left: Math.round((c.width - c.markSize) / 2), top: Math.round(middle - c.markSize / 2), size: c.markSize }, word: null, tagline: null };
+    return { mark: { left: Math.round((c.width - c.markSize) / 2), top: Math.round(middle - c.markSize / 2), size: c.markSize }, word: null, lines: [] };
   }
   const word = { cap: c.cap, stroke: c.stroke, tracking: c.tracking };
   const wordW = wordmarkWidth(word);
-  const tagH = c.tagSize ? TAGLINE_LINE * c.tagSize + c.tagGap : 0;
+  const tag = c.tagSize ? textBlock(TAGLINES, variant, c.tagSize) : null;
+  const tagH = tag ? tag.height + c.tagGap : 0;
+  const hint = c.story ? textBlock(STORY_HINTS, variant, c.story.hintSize) : null;
+  if (hint) {
+    // WHY: the story's hint grows upward toward the tagline, and a longer tagline grows down toward
+    // it. The group moves up by both, so a two-language story keeps the one-language spacing.
+    const tagGrowth = tag.height - textBlock(TAGLINES, 'bn', c.tagSize).height;
+    middle -= tagGrowth / 2 + (hint.height - TAGLINE_LINE * c.story.hintSize);
+  }
+  const place = (block, top) => block.lines.map(({ offset, ...line }) => ({ ...line, top: Math.round(top + offset) }));
+  let layout;
   if (c.layout === 'stack') {
     const top = Math.round(middle - (RING_SPAN_Y * c.markSize + c.gap + c.cap + tagH) / 2);
     const wordTop = Math.round(top + RING_SPAN_Y * c.markSize + c.gap);
-    return {
+    layout = {
       mark: { left: Math.round((c.width - c.markSize) / 2), top: Math.round(top - RING_INSET_Y * c.markSize), size: c.markSize },
       word: { ...word, left: Math.round((c.width - wordW) / 2), top: wordTop },
-      tagline: c.tagSize ? { top: wordTop + c.cap + c.tagGap, size: c.tagSize } : null,
+      lines: tag ? place(tag, wordTop + c.cap + c.tagGap) : [],
+    };
+  } else {
+    // The row (mark beside wordmark) sits above the tagline; the pair is centred as a group.
+    const rowH = Math.max(RING_SPAN_Y * c.markSize, c.cap);
+    const groupTop = middle - (rowH + tagH) / 2;
+    const rowMiddle = groupTop + rowH / 2;
+    const left = Math.round((c.width - (RING_SPAN_X * c.markSize + c.gap + wordW)) / 2);
+    layout = {
+      mark: { left: Math.round(left - RING_INSET_X * c.markSize), top: Math.round(rowMiddle - c.markSize / 2), size: c.markSize },
+      word: { ...word, left: Math.round(left + RING_SPAN_X * c.markSize + c.gap), top: Math.round(rowMiddle - c.cap / 2) },
+      lines: tag ? place(tag, groupTop + rowH + c.tagGap) : [],
     };
   }
-  // The row (mark beside wordmark) sits above the tagline; the pair is centred as a group.
-  const rowH = Math.max(RING_SPAN_Y * c.markSize, c.cap);
-  const groupTop = middle - (rowH + tagH) / 2;
-  const rowMiddle = groupTop + rowH / 2;
-  const left = Math.round((c.width - (RING_SPAN_X * c.markSize + c.gap + wordW)) / 2);
-  return {
-    mark: { left: Math.round(left - RING_INSET_X * c.markSize), top: Math.round(rowMiddle - c.markSize / 2), size: c.markSize },
-    word: { ...word, left: Math.round(left + RING_SPAN_X * c.markSize + c.gap), top: Math.round(rowMiddle - c.cap / 2) },
-    tagline: c.tagSize ? { top: Math.round(groupTop + rowH + c.tagGap), size: c.tagSize } : null,
-  };
+  if (hint) {
+    // The hint's block ends where a single line starting at hintTop would, so it grows upward.
+    const bottom = c.story.hintTop + TAGLINE_LINE * c.story.hintSize;
+    layout.lines.push(...place(hint, bottom - hint.height).map((l) => ({ ...l, hint: true })));
+  }
+  return layout;
 }
 
 /** Paints a design into RGBA bytes; colours as renderOgBannerRgba takes them, no `bg` = transparent. */
-export function renderCoverRgba(c, colors) {
-  const { mark, word } = coverLayout(c);
+export function renderCoverRgba(c, colors, variant = 'bn') {
+  const { mark, word } = coverLayout(c, variant);
   return renderBannerRgba({ ...colors, mark, word, width: c.width, height: c.height, decor: c.decor });
 }
