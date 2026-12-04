@@ -23,8 +23,10 @@
 export type FormatId = 'SQUARE' | 'STORY' | 'A4_PRINT' | 'BANNER';
 export type LayoutId =
   | 'hero_card' | 'full_bleed' | 'split' | 'spotlight' | 'price_burst' | 'polaroid'
-  | 'magazine' | 'ticket' | 'collage' | 'arch' | 'ribbon' | 'stack';
-export type PatternId = 'plain' | 'dots' | 'stripes' | 'rings' | 'confetti' | 'alpana' | 'waves' | 'shapes';
+  | 'magazine' | 'ticket' | 'collage' | 'arch' | 'ribbon' | 'stack'
+  | 'neon_glow' | 'bold_type' | 'duo_tone' | 'frame';
+export type PatternId = 'plain' | 'dots' | 'stripes' | 'rings' | 'confetti' | 'alpana' | 'waves' | 'shapes'
+  | 'grid' | 'noise' | 'diagonal_lines' | 'halftone';
 
 export interface Bilingual { en: string; bn: string }
 
@@ -64,9 +66,10 @@ export const FORMATS: Record<FormatId, { width: number; height: number; label: s
 export const LAYOUTS: LayoutId[] = [
   'hero_card', 'full_bleed', 'split', 'spotlight', 'price_burst', 'polaroid',
   'magazine', 'ticket', 'collage', 'arch', 'ribbon', 'stack',
+  'neon_glow', 'bold_type', 'duo_tone', 'frame',
 ];
 
-export const PATTERNS: PatternId[] = ['plain', 'dots', 'stripes', 'rings', 'confetti', 'alpana', 'waves', 'shapes'];
+export const PATTERNS: PatternId[] = ['plain', 'dots', 'stripes', 'rings', 'confetti', 'alpana', 'waves', 'shapes', 'grid', 'noise', 'diagonal_lines', 'halftone'];
 
 /**
  * Every palette must keep text readable on both its canvas and its cards: text and muted ≥ 4.5:1,
@@ -100,6 +103,15 @@ export const PALETTES: Palette[] = [
   { id: 'tangerine', name: { en: 'Tangerine', bn: 'কমলা' }, bg: '#fff7ed', surface: '#ffffff', accent: '#c2410c', onAccent: '#ffffff', text: '#1c1917', muted: '#57534e', price: '#c2410c', deco: '#fb923c' },
   { id: 'sage', name: { en: 'Sage', bn: 'সেজ' }, bg: '#f0f4ef', surface: '#ffffff', accent: '#3f6212', onAccent: '#ffffff', text: '#1a2e05', muted: '#3f6212', price: '#3f6212', deco: '#84cc16' },
   { id: 'puja', name: { en: 'Puja', bn: 'পূজা' }, bg: '#fff1f2', surface: '#ffffff', accent: '#9f1239', onAccent: '#fde68a', text: '#1c0a0f', muted: '#881337', price: '#9f1239', deco: '#e11d48' },
+  // Modern / AI-era palettes
+  { id: 'cyber_violet', name: { en: 'Cyber Violet', bn: 'সাইবার ভায়োলেট' }, bg: '#0d0019', surface: '#160025', accent: '#c026d3', onAccent: '#ffffff', text: '#faf5ff', muted: '#d8b4fe', price: '#e879f9', deco: '#c026d3' },
+  { id: 'aurora', name: { en: 'Aurora', bn: 'অরোরা' }, bg: '#020617', surface: '#0f172a', accent: '#06b6d4', onAccent: '#020617', text: '#f8fafc', muted: '#7dd3fc', price: '#a3e635', deco: '#06b6d4' },
+  { id: 'neon_lime', name: { en: 'Neon Lime', bn: 'নিয়ন লাইম' }, bg: '#0a0a0a', surface: '#141414', accent: '#d9f99d', onAccent: '#0a0a0a', text: '#f5f5f5', muted: '#a3a3a3', price: '#d9f99d', deco: '#84cc16' },
+  { id: 'peach_cream', name: { en: 'Peach Cream', bn: 'পিচ ক্রিম' }, bg: '#fff7ed', surface: '#fffbf5', accent: '#c2410c', onAccent: '#ffffff', text: '#1c0d05', muted: '#78350f', price: '#c2410c', deco: '#fdba74' },
+  { id: 'slate_electric', name: { en: 'Slate Electric', bn: 'স্লেট ইলেকট্রিক' }, bg: '#0f172a', surface: '#1e293b', accent: '#4f46e5', onAccent: '#ffffff', text: '#f1f5f9', muted: '#94a3b8', price: '#818cf8', deco: '#6366f1' },
+  { id: 'bold_red_white', name: { en: 'Bold Red & White', bn: 'বোল্ড লাল-সাদা' }, bg: '#dc2626', surface: '#b91c1c', accent: '#ffffff', onAccent: '#dc2626', text: '#ffffff', muted: '#fff5f5', price: '#fde047', deco: '#ffffff' },
+  { id: 'warm_neutral', name: { en: 'Warm Neutral', bn: 'ওয়ার্ম নিউট্রাল' }, bg: '#fafaf9', surface: '#f5f5f4', accent: '#292524', onAccent: '#fafaf9', text: '#1c1917', muted: '#57534e', price: '#292524', deco: '#a8a29e' },
+  { id: 'tropical', name: { en: 'Tropical', bn: 'ট্রপিক্যাল' }, bg: '#ecfeff', surface: '#ffffff', accent: '#0e7490', onAccent: '#ffffff', text: '#0c0a09', muted: '#164e63', price: '#0e7490', deco: '#06b6d4' },
 ];
 
 const b = (en: string, bn: string): Bilingual => ({ en, bn });
@@ -289,6 +301,80 @@ export const OCCASIONS: Occasion[] = [
     tags: [b('Mega Sale', 'মেগা সেল'), b('11.11', '১১.১১'), b('Big Day', 'বড় দিন')],
     caption: b('🎯 {headline}! {product}[ for {price}]. Order before it ends: {link}', '🎯 {headline}! {product}[ মাত্র {price}]। শেষ হওয়ার আগেই অর্ডার করুন: {link}'),
     hashtags: '#MegaSale #Explooro #ShopNow',
+  },
+  // Modern trending occasions
+  {
+    id: 'viral_product', emoji: '📱', label: b('Going viral', 'ভাইরাল হচ্ছে'),
+    palettes: ['cyber_violet', 'neon_lime', 'aurora', 'charcoal_lime', 'noir_coral', 'midnight', 'slate_electric', 'hot_pink'],
+    headlines: [
+      b('Everyone is talking about this', 'সবাই এটা নিয়ে কথা বলছে'),
+      b('Trending right now', 'এই মুহূর্তে ট্রেন্ডিং'),
+      b('You need to see this', 'এটা না দেখলেই নয়'),
+      b('The internet went crazy', 'ইন্টারনেট পাগল হয়ে গেছে'),
+      b('Don\'t scroll past this', 'স্ক্রল করে চলে যাবেন না'),
+      b('This is everywhere', 'এটা এখন সবখানে'),
+    ],
+    tags: [b('Viral', 'ভাইরাল'), b('Trending', 'ট্রেন্ডিং'), b('Must Have', 'মাস্ট হ্যাভ')],
+    caption: b('📱 {headline}! {product}[ at {price}]. Get yours now: {link}', '📱 {headline}! {product}[ মাত্র {price}]। এখনই নিন: {link}'),
+    hashtags: '#Viral #Trending #Explooro #MustHave',
+  },
+  {
+    id: 'gifting', emoji: '🎁', label: b('Gift ideas', 'উপহার আইডিয়া'),
+    palettes: ['blush', 'lavender', 'hot_pink', 'royal_gold', 'peach_cream', 'warm_neutral', 'maroon_cream', 'plum'],
+    headlines: [
+      b('The perfect gift', 'সেরা উপহার'),
+      b('They\'ll love this', 'তারা এটা পছন্দ করবেই'),
+      b('Gift smarter', 'স্মার্ট উপহার দিন'),
+      b('Made for gifting', 'উপহারের জন্য তৈরি'),
+      b('Surprise someone today', 'আজই কাউকে চমকে দিন'),
+      b('The gift that always works', 'যে উপহার সবসময় কাজ করে'),
+    ],
+    tags: [b('Gift Idea', 'উপহার'), b('Special', 'স্পেশাল'), b('Surprise', 'সারপ্রাইজ')],
+    caption: b('🎁 {headline}! {product}[ for {price}]. Order here: {link}', '🎁 {headline}! {product}[ মাত্র {price}]। অর্ডার করুন: {link}'),
+    hashtags: '#GiftIdeas #Explooro #ShopNow',
+  },
+  {
+    id: 'lifestyle', emoji: '✨', label: b('Lifestyle', 'লাইফস্টাইল'),
+    palettes: ['warm_neutral', 'peach_cream', 'tropical', 'sage', 'mint', 'sky', 'clean_blue', 'sand'],
+    headlines: [
+      b('Level up your life', 'জীবনকে উন্নত করুন'),
+      b('Live better every day', 'প্রতিদিন ভালো থাকুন'),
+      b('Your everyday essential', 'প্রতিদিনের সঙ্গী'),
+      b('Built for your routine', 'আপনার রুটিনের জন্য'),
+      b('Upgrade your home', 'ঘরকে করুন আরো সুন্দর'),
+      b('Small change, big impact', 'ছোট পরিবর্তন, বড় পার্থক্য'),
+    ],
+    tags: [b('Lifestyle', 'লাইফস্টাইল'), b('Essential', 'এসেনশিয়াল'), b('Upgrade', 'আপগ্রেড')],
+    caption: b('✨ {headline}: {product}[ for {price}]. Discover more: {link}', '✨ {headline}: {product}[ মাত্র {price}]। আরো দেখুন: {link}'),
+    hashtags: '#Lifestyle #Explooro #EverydayEssentials',
+  },
+  {
+    id: 'independence_day', emoji: '🟢', label: b('Independence Day', 'স্বাধীনতা দিবস'),
+    palettes: ['emerald_night', 'forest', 'mint', 'sage', 'boishakh', 'festive_red', 'explooro_amber', 'paper_black'],
+    headlines: [
+      b('Happy Independence Day', 'শুভ স্বাধীনতা দিবস'),
+      b('Celebrate Bangladesh', 'বাংলাদেশকে উদযাপন করি'),
+      b('Proudly Bangladeshi', 'গর্বিত বাংলাদেশি'),
+      b('Our golden Bangladesh', 'আমাদের সোনার বাংলাদেশ'),
+      b('Shop Bangladeshi', 'বাংলাদেশি পণ্য কিনুন'),
+    ],
+    tags: [b('Bangladesh', 'বাংলাদেশ'), b('Independence', 'স্বাধীনতা'), b('Desh', 'দেশ')],
+    caption: b('🟢 {headline}! {product}[ for {price}]. Order now: {link}', '🟢 {headline}! {product}[ মাত্র {price}]। অর্ডার করুন: {link}'),
+    hashtags: '#IndependenceDay #Bangladesh #Explooro',
+  },
+  {
+    id: 'student_budget', emoji: '🎓', label: b('Student pick', 'শিক্ষার্থীর পছন্দ'),
+    palettes: ['slate_electric', 'clean_blue', 'ocean', 'sky', 'neon_lime', 'paper_black', 'charcoal_lime', 'aurora'],
+    headlines: [
+      b('Smart price, real quality', 'স্মার্ট দাম, আসল মান'),
+      b('Fits every budget', 'সব বাজেটে মেলে'),
+      b('The student pick', 'শিক্ষার্থীর পছন্দ'),
+      b('Study hard, shop smart', 'পড়াশোনায় মনোযোগ, কেনাকাটায় স্মার্ট'),
+      b('Value for money', 'টাকার মূল্য পাবেন'),
+    ],
+    tags: [b('Budget Pick', 'বাজেট পিক'), b('Value', 'সাশ্রয়ী'), b('Smart Buy', 'স্মার্ট কিনুন')],
+    caption: b('🎓 {headline}: {product}[ at {price}]. Order here: {link}', '🎓 {headline}: {product}[ মাত্র {price}]। অর্ডার করুন: {link}'),
+    hashtags: '#BudgetFriendly #StudentLife #Explooro',
   },
 ];
 

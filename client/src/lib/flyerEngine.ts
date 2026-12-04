@@ -383,6 +383,37 @@ function patternLayer(ctx: Ctx, pattern: PatternId, seed: number): string {
       }
       return `<g opacity="${op}">${s}</g>`;
     }
+    case 'grid': {
+      const id = ctx.id('grid');
+      const gs = 60 * k;
+      ctx.defs.push(`<pattern id="${id}" width="${r1(gs)}" height="${r1(gs)}" patternUnits="userSpaceOnUse"><path d="M${r1(gs)} 0 L0 0 0 ${r1(gs)}" fill="none" stroke="${color}" stroke-width="${r1(1.5 * k)}"/></pattern>`);
+      return `<rect width="${W}" height="${H}" fill="url(#${id})" opacity="${op * 0.8}"/>`;
+    }
+    case 'noise': {
+      // Sparse random pixels giving a film-grain / risograph feel
+      const rnd = seeded(seed * 53 + 11);
+      let s = '';
+      const count = Math.round((W * H) / 6000);
+      for (let i = 0; i < count; i += 1) {
+        const x = rnd() * W; const y = rnd() * H;
+        const sz = (2 + rnd() * 3) * k;
+        s += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(sz)}" height="${r1(sz)}" opacity="${r1(0.3 + rnd() * 0.5)}"/>`;
+      }
+      return `<g fill="${color}">${s}</g>`;
+    }
+    case 'diagonal_lines': {
+      const id = ctx.id('diag');
+      const s = 28 * k;
+      ctx.defs.push(`<pattern id="${id}" width="${r1(s)}" height="${r1(s)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${r1(s * 0.28)}" height="${r1(s)}" fill="${color}"/></pattern>`);
+      return `<rect width="${W}" height="${H}" fill="url(#${id})" opacity="${op * 0.55}"/>`;
+    }
+    case 'halftone': {
+      // Coarse halftone dot grid — a print / pop-art look
+      const id = ctx.id('ht');
+      const gs = 48 * k;
+      ctx.defs.push(`<pattern id="${id}" width="${r1(gs)}" height="${r1(gs)}" patternUnits="userSpaceOnUse"><circle cx="${r1(gs / 2)}" cy="${r1(gs / 2)}" r="${r1(gs * 0.3)}" fill="${color}"/></pattern>`);
+      return `<rect width="${W}" height="${H}" fill="url(#${id})" opacity="${op * 1.2}"/>`;
+    }
     default:
       return '';
   }
@@ -898,8 +929,7 @@ const LAYOUT_FNS: Record<LayoutId, LayoutFn> = {
   },
 
   /** Social-story style: outline tag, a huge headline, the photo, a call-to-action button. */
-  stack(ctx) {
-    const { W, H, pad, k } = ctx;
+  stack(ctx) {    const { W, H, pad, k } = ctx;
     if (ctx.land) {
       let s = pill(ctx.content.tag, pad, pad, 24 * k, 'none', ctx.c.text, 'start', ctx.c.text).svg;
       const tw = W * 0.5 - pad;
@@ -933,6 +963,177 @@ const LAYOUT_FNS: Record<LayoutId, LayoutFn> = {
         return btn.svg + qr(ctx, x + w - qs, y, qs);
       } },
     ], 24 * k);
+  },
+
+  /**
+   * Neon Glow — dark canvas, a bright accent "glow" halo behind the photo, neon-outlined pill,
+   * oversized price. Inspired by dark-mode product shots popular on Instagram/TikTok.
+   */
+  neon_glow(ctx) {
+    const { W, H, pad, k } = ctx;
+    if (ctx.land) {
+      const photoW = Math.min(H - pad * 2, W * 0.29);
+      const cx = pad + photoW / 2;
+      const cy = H / 2;
+      let s = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(photoW * 0.62)}" fill="${ctx.c.accent}" opacity="0.12"/>`;
+      s += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(photoW * 0.54)}" fill="${ctx.c.accent}" opacity="0.10"/>`;
+      return s + bannerColumns(ctx, { shape: 'circle' });
+    }
+    // Portrait: Brand/tag top, Headline, photo circle with glow in flex, info, scanBand footer
+    const fh = footerH(ctx);
+    const size = (ctx.tall ? 48 : 38) * k;
+    const hs = headlineSize(ctx, 0.75);
+    const hl = wrapText(ctx.content.headline, W - pad * 2, hs, 2);
+    return vstack(pad, pad, W - pad * 2, H - pad * 2, [
+      { h: 56 * k, draw: (x, y, w) =>
+        brandRow(ctx, x, y, w * 0.65) + pill(ctx.content.tag, x + w, y + 10 * k, 26 * k, 'none', ctx.c.accent, 'end', ctx.c.accent).svg },
+      { h: blockH(hl, hs), draw: (x, y, w) =>
+        textBlock(hl, x + w / 2, y, hs, { fill: ctx.c.text, weight: 900, anchor: 'middle' }) },
+      { h: 'flex', draw: (x, y, w, h) => {
+        const d = Math.min(w * 0.88, h);
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        let s = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(d * 0.58)}" fill="${ctx.c.accent}" opacity="0.08"/>`;
+        s += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(d * 0.53)}" fill="${ctx.c.accent}" opacity="0.11"/>`;
+        s += photo(ctx, ctx.item, x + (w - d) / 2, y + (h - d) / 2, d, d, 'circle');
+        return s;
+      } },
+      { h: infoHeight(ctx, W - pad * 2, size), draw: (x, y, w) =>
+        info(ctx, x, y, w, size, 'middle', { price: ctx.c.accent }).svg },
+      { h: fh, draw: (x, y, w, h) => scanBand(ctx, x, y, w, h) },
+    ], 20 * k);
+  },
+
+  /**
+   * Bold Type — the headline IS the design. Huge, tight, slightly rotated type dominates the
+   * canvas; the product photo is a small portrait card offset to one side.
+   * Inspired by editorial fashion posters and Canva's "Bold" templates.
+   */
+  bold_type(ctx) {
+    const { W, H, pad, k } = ctx;
+    if (ctx.land) {
+      const hs = fitSize(ctx.content.headline, W * 0.52 * 1.7, 80 * k, 44 * k);
+      const hl = wrapText(ctx.content.headline, W * 0.52, hs, 3);
+      let s = textBlock(hl, pad, pad, hs, { fill: ctx.c.text, weight: 900, lh: 1.0 });
+      const iy = pad + blockH(hl, hs, 1.0) + 16 * k;
+      s += info(ctx, pad, iy, W * 0.46, 30 * k).svg;
+      s += pill(ctx.content.tag, pad, H - pad - 30 * k * 1.9, 30 * k, ctx.c.accent, ctx.c.onAccent).svg;
+      const ph = H - pad * 2;
+      s += photo(ctx, ctx.item, W * 0.54, pad, ph, ph, 'rect', 32 * k);
+      const qs = 180 * k;
+      s += qr(ctx, W - pad - qs, H - pad - qs - 10 * k, qs);
+      s += textBlock(wrapText(ctx.content.scanSub, qs, 16 * k, 1), W - pad - qs / 2, H - pad - 8 * k, 16 * k, { fill: ctx.c.text, weight: 700, anchor: 'middle' });
+      return s;
+    }
+    const fh = footerH(ctx);
+    const hs = fitSize(ctx.content.headline, (W - pad * 2) * 1.6, (ctx.tall ? 130 : 108) * k, 60 * k);
+    const hl = wrapText(ctx.content.headline, W - pad * 2, hs, 3);
+    const photoW = W * 0.52;
+    const photoH = photoW * 1.1;
+    return vstack(pad, pad, W - pad * 2, H - pad * 2, [
+      { h: 56 * k, draw: (x, y, w) =>
+        pill(ctx.content.tag, x, y, 28 * k, ctx.c.accent, ctx.c.onAccent).svg
+        + textBlock([ctx.content.brand], x + w, y + 10 * k, 26 * k, { fill: ctx.c.muted, weight: 700, anchor: 'end' }) },
+      { h: blockH(hl, hs, 0.98), draw: (x, y) => textBlock(hl, x, y, hs, { fill: ctx.c.text, weight: 900, lh: 0.98 }) },
+      { h: 'flex', draw: (x, y, w, h) => {
+        const ph = Math.min(photoH, h);
+        const pw = ph / 1.1;
+        const px = x + w - pw;
+        return photo(ctx, ctx.item, px, y + (h - ph) / 2, pw, ph, 'rect', 28 * k);
+      } },
+      { h: infoHeight(ctx, W - pad * 2, (ctx.tall ? 42 : 34) * k), draw: (x, y, w) => info(ctx, x, y, w, (ctx.tall ? 42 : 34) * k, 'start', { text: ctx.c.text, muted: ctx.c.muted }).svg },
+      { h: fh, draw: (x, y, w, h) => scanBand(ctx, x, y, w, h) },
+    ], 20 * k);
+  },
+
+  /**
+   * Duo Tone — the canvas is split diagonally: the left/top half is the accent colour, the
+   * right/bottom is bg. Product photo straddles the diagonal. Inspired by Spotify/Duotone
+   * design language that is everywhere in 2024-2026 social media.
+   */
+  duo_tone(ctx) {
+    const { W, H, pad, k } = ctx;
+    if (ctx.land) {
+      let s = `<rect x="0" y="0" width="${r1(W * 0.44)}" height="${H}" fill="${ctx.c.accent}"/>`;
+      return s + bannerColumns(ctx);
+    }
+    // Portrait: diagonal clip — top-left accent, bottom-right bg
+    const diagId = ctx.id('duo');
+    const diagIdBg = ctx.id('duo');
+    const fh = footerH(ctx);
+    const y1 = H * 0.42;
+    const y2 = H * 0.18;
+    ctx.defs.push(`<clipPath id="${diagId}"><polygon points="0,0 ${W},0 ${W},${r1(y2)} 0,${r1(y1)}"/></clipPath>`);
+    ctx.defs.push(`<clipPath id="${diagIdBg}"><polygon points="0,${r1(y1)} ${W},${r1(y2)} ${W},${H} 0,${H}"/></clipPath>`);
+    let s = `<rect width="${W}" height="${H}" fill="${ctx.c.bg}"/>`;
+    s += `<rect width="${W}" height="${H}" fill="${ctx.c.accent}" clip-path="url(#${diagId})"/>`;
+    const size = (ctx.tall ? 52 : 42) * k;
+    return s + vstack(pad, pad, W - pad * 2, H - pad * 2, [
+      { h: 56 * k, draw: (x, y, w) =>
+        brandRow(ctx, x, y, w * 0.65, ctx.c.onAccent, ctx.c.onAccent) +
+        pill(ctx.content.tag, x + w, y + 8 * k, 24 * k, ctx.c.surface, ctx.c.text, 'end').svg },
+      { h: 'flex', draw: (x, y, w, h) => {
+        const hs = headlineSize(ctx, 0.85);
+        const hl = wrapText(ctx.content.headline, w, hs, 2);
+        const hUsed = blockH(hl, hs);
+        const photoH = Math.max(0, h - hUsed - 20 * k);
+        const hlColor = y + hUsed < y1 ? ctx.c.onAccent : ctx.c.text;
+        let sv = textBlock(hl, x + w / 2, y, hs, { fill: hlColor, weight: 900, anchor: 'middle' });
+        sv += photo(ctx, ctx.item, x, y + hUsed + 20 * k, w, photoH, 'rect', 28 * k);
+        return sv;
+      } },
+      { h: infoHeight(ctx, W - pad * 2, size), draw: (x, y, w) =>
+        info(ctx, x, y, w, size).svg },
+      { h: fh, draw: (x, y, w, h) => scanBand(ctx, x, y, w, h) },
+    ], 18 * k);
+  },
+
+  /**
+   * Frame — the product photo fills the whole canvas; a thick decorative border with rounded
+   * corners + an inset shadow frame is drawn on top. The copy sits inside a frosted-glass strip
+   * at the bottom. Inspired by luxury product photography and "frame within a frame" aesthetics
+   * popular on Pinterest and lifestyle Instagram accounts.
+   */
+  frame(ctx) {
+    const { W, H, pad, k } = ctx;
+    if (ctx.land) return bannerColumns(ctx, { photoFill: true });
+    // Full-bleed photo
+    let s = photo(ctx, ctx.item, 0, 0, W, H, 'rect', 0);
+    // Outer decorative border
+    const bw = 18 * k;
+    s += `<rect x="${r1(bw / 2)}" y="${r1(bw / 2)}" width="${r1(W - bw)}" height="${r1(H - bw)}" rx="${r1(32 * k)}" fill="none" stroke="${ctx.c.accent}" stroke-width="${r1(bw)}" opacity="0.9"/>`;
+    // Inner thin frame line
+    const inset = bw * 2.6;
+    s += `<rect x="${r1(inset)}" y="${r1(inset)}" width="${r1(W - inset * 2)}" height="${r1(H - inset * 2)}" rx="${r1(22 * k)}" fill="none" stroke="${ctx.c.surface}" stroke-width="${r1(2 * k)}" opacity="0.6"/>`;
+    // Corner accents
+    const ca = 24 * k;
+    const co = inset - ca / 2;
+    [[co, co], [W - co - ca, co], [co, H - co - ca], [W - co - ca, H - co - ca]].forEach(([cx, cy]) => {
+      s += `<rect x="${r1(cx)}" y="${r1(cy)}" width="${r1(ca)}" height="${r1(ca)}" fill="${ctx.c.accent}" opacity="0.85"/>`;
+    });
+    // Frosted bottom strip for copy + QR
+    const stripH = footerH(ctx) + pad;
+    const stripY = H - stripH - inset * 0.4;
+    s += `<rect x="${r1(inset)}" y="${r1(stripY)}" width="${r1(W - inset * 2)}" height="${r1(stripH)}" rx="${r1(16 * k)}" fill="${ctx.c.surface}" opacity="0.94"/>`;
+    // QR placed on the right inside the frosted strip
+    const qs = Math.min(180 * k, stripH - 30 * k);
+    const qx = W - inset - 20 * k - qs;
+    const qy = stripY + (stripH - qs) / 2;
+    s += qr(ctx, qx, qy, qs);
+    // Brand badge top-left inside the frame
+    s += `<rect x="${r1(inset + 10 * k)}" y="${r1(inset + 10 * k)}" width="${r1(BRAND_H * k * 2.6)}" height="${r1(BRAND_H * k * 0.9)}" rx="${r1(BRAND_H * k * 0.45)}" fill="${ctx.c.surface}" opacity="0.88"/>`;
+    s += brandRow(ctx, inset + 20 * k, inset + 14 * k, BRAND_H * k * 2.6 - 20 * k);
+    // Tag pill top-right
+    s += pill(ctx.content.tag, W - inset - 10 * k, inset + 10 * k, 26 * k, ctx.c.accent, ctx.c.onAccent, 'end').svg;
+    // Headline and Info placed on the left side of QR
+    const tw = qx - inset - 30 * k;
+    const hs = headlineSize(ctx, 0.65);
+    const hl = wrapText(ctx.content.headline, tw, hs, 2);
+    s += textBlock(hl, inset + 20 * k, stripY + 18 * k, hs, { fill: ctx.c.text, weight: 800, anchor: 'start' });
+    const iy = stripY + 22 * k + blockH(hl, hs);
+    const size = (ctx.tall ? 40 : 32) * k;
+    s += info(ctx, inset + 20 * k, iy, tw, size, 'start').svg;
+    return s;
   },
 };
 
