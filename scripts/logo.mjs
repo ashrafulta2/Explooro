@@ -20,8 +20,9 @@
  *                                                        ignores SVG and rounds the corners itself
  *   client/public/og-banner.png                       — 1200×630 link preview (Facebook, WhatsApp, X), the
  *                                                        mark and wordmark painted by scripts/ogBanner.mjs
- *   client/public/social/facebook-cover.png           — 1640×720 Facebook cover, mark and wordmark side by side
- *   client/public/social/x-cover.png                  — 1500×500 X header (scripts/coverBanner.mjs, both)
+ *   client/public/social/*.png                        — covers, channel art, post and story images for
+ *                                                        Facebook, X, YouTube, LinkedIn, Instagram and
+ *                                                        TikTok (sizes and safe areas: scripts/coverBanner.mjs)
  *   client/public/manifest.json                      — theme_color (#ffffff) and background_color (--surface-0)
  *   client/index.html, client/public/offline.html     — theme-color meta, pre-CSS body and offline page colours
  *                                                        (scripts/pwaColors.mjs); only the hex values change
