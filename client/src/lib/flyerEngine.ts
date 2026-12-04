@@ -929,7 +929,8 @@ const LAYOUT_FNS: Record<LayoutId, LayoutFn> = {
   },
 
   /** Social-story style: outline tag, a huge headline, the photo, a call-to-action button. */
-  stack(ctx) {    const { W, H, pad, k } = ctx;
+  stack(ctx) {
+    const { W, H, pad, k } = ctx;
     if (ctx.land) {
       let s = pill(ctx.content.tag, pad, pad, 24 * k, 'none', ctx.c.text, 'start', ctx.c.text).svg;
       const tw = W * 0.5 - pad;
