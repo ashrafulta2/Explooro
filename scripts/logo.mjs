@@ -20,11 +20,11 @@
  *                                                        ignores SVG and rounds the corners itself
  *   client/public/og-banner.png                       — 1200×630 link preview (Facebook, WhatsApp, X), the
  *                                                        mark and wordmark painted by scripts/ogBanner.mjs
- *   client/public/social/*.png                        — covers, channel art, post and story images for
- *                                                        Facebook, X, YouTube, LinkedIn, Instagram and
- *                                                        TikTok (sizes and safe areas: scripts/coverBanner.mjs),
- *                                                        with the Bangla tagline drawn by a headless
- *                                                        Edge/Chrome (scripts/socialTagline.mjs)
+ *   brand/                                            — the brand kit: logos (PNG + SVG) and each social
+ *                                                        platform's profile, cover, post and story images,
+ *                                                        dark and light, with a README index
+ *                                                        (scripts/socialKit.mjs; the Bangla tagline is drawn
+ *                                                        by a headless Chrome/Edge, scripts/socialTagline.mjs)
  *   client/public/manifest.json                      — theme_color (#ffffff) and background_color (--surface-0)
  *   client/index.html, client/public/offline.html     — theme-color meta, pre-CSS body and offline page colours
  *                                                        (scripts/pwaColors.mjs); only the hex values change
@@ -33,8 +33,8 @@
  *                                                        the running app (share images, docs, a future
  *                                                        per-store manifest swap)
  *
- * Zero dependencies, by the Dependency Policy in docs/prompt.md. The social images alone need an Edge or
- * Chrome already on the machine; without one they are skipped and the committed copies stay.
+ * Zero dependencies, by the Dependency Policy in docs/prompt.md. The brand kit's images with text alone
+ * need a Chrome or Edge already on the machine; without one they are skipped and the committed copies stay.
  */
 
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -46,15 +46,14 @@ import { MASTER_PRESETS, DEFAULT_MASTER_PRESET } from '../client/src/config/mast
 import { buildLogoMarkSvg, buildLogoMaskableSvg, logoColorsFromPalette, logoDarkRingsFromPalette } from '../client/src/services/logoMark.ts';
 import { renderLogoPng, encodePng } from './logoPng.mjs';
 import { renderOgBannerRgba, OG_WIDTH, OG_HEIGHT } from './ogBanner.mjs';
-import { renderCoverRgba, coverLayout, COVERS, TAGLINE, TAGLINE_LINE } from './coverBanner.mjs';
-import { findBrowser, drawTagline } from './socialTagline.mjs';
+import { findBrowser } from './socialTagline.mjs';
+import { writeSocialKit } from './socialKit.mjs';
 import { syncPwaColors } from './pwaColors.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'client', 'public');
 const ICONS_DIR = join(PUBLIC_DIR, 'icons');
 const BRAND_DIR = join(ICONS_DIR, 'brand');
-const SOCIAL_DIR = join(PUBLIC_DIR, 'social');
 
 /** { ring1, ring2, bg } for a preset key: the same colours the live mark and favicon get (services/logoTheme.ts). */
 function colorsFor(presetKey) {
@@ -101,47 +100,27 @@ writeFileSync(join(PUBLIC_DIR, 'og-banner.png'), encodePng(OG_WIDTH, OG_HEIGHT, 
 
 console.log(`wrote og-banner.png (${OG_WIDTH}×${OG_HEIGHT})`);
 
-// The social images carry a Bangla tagline, which only a browser can shape (scripts/socialTagline.mjs).
-// WHY skip rather than write them without it: a file with an empty gap where the tagline belongs
-// would replace a good committed copy.
+// The brand kit (brand/): logos and every social platform's images, dark and light. The dark look
+// is the OG banner's; the light one is painted like the app's light top bar (the lightest neutral
+// with the light-mode ring pair). Images with the Bangla tagline need a browser to shape it
+// (scripts/socialTagline.mjs); without one they are skipped and the committed copies stay.
 const browser = findBrowser();
-if (!browser) {
-  console.warn('skipped social/*.png: no Edge or Chrome found for the Bangla tagline (set SOCIAL_BROWSER to its path)');
-} else {
-  // Each image comes in the dark look (the OG banner's) and a light one, `-light.png`, painted
-  // like the app's light top bar: the lightest neutral with the light-mode ring pair.
-  const lightColors = colorsFor(DEFAULT_MASTER_PRESET);
-  const looks = [
-    { suffix: '', colors: bannerColors, tagline: defaultPalette.neutral[300] },
-    {
-      suffix: '-light',
+const lightColors = colorsFor(DEFAULT_MASTER_PRESET);
+const kit = writeSocialKit({
+  outDir: join(ROOT, 'brand'),
+  browser,
+  fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+  looks: {
+    dark: { colors: bannerColors, tagline: defaultPalette.neutral[300] },
+    light: {
       colors: { bg: lightColors.bg, ring1: lightColors.ring1, ring2: lightColors.ring2, text: defaultPalette.neutral[900] },
       tagline: defaultPalette.neutral[600],
     },
-  ];
-  mkdirSync(SOCIAL_DIR, { recursive: true });
-  for (const [key, cover] of Object.entries(COVERS)) {
-    for (const look of looks) {
-      const file = cover.file.replace(/\.png$/, `${look.suffix}.png`);
-      const png = drawTagline({
-        browser,
-        png: encodePng(cover.width, cover.height, renderCoverRgba(key, look.colors)),
-        width: cover.width,
-        height: cover.height,
-        tagline: coverLayout(key).tagline,
-        lineHeight: TAGLINE_LINE,
-        text: TAGLINE,
-        color: look.tagline,
-        fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
-        story: cover.story,
-        accent: look.colors.ring1,
-        hintColor: look.colors.text,
-      });
-      writeFileSync(join(SOCIAL_DIR, file), png);
-      console.log(`wrote social/${file} (${cover.width}×${cover.height})`);
-    }
-  }
-}
+  },
+});
+
+console.log(`wrote brand/ kit: ${kit.written} files`);
+if (kit.skipped) console.warn(`skipped ${kit.skipped} brand/ images with text: no Chrome or Edge found (set SOCIAL_BROWSER to its path)`);
 
 // The literal colours a browser needs before any CSS loads: manifest splash and toolbar, the
 // theme-color meta, index.html's pre-CSS body and the offline page.

@@ -135,10 +135,19 @@ export function layoutWordmark(text = 'EXPLOORO', { cap = CAP, stroke = STROKE, 
   });
 }
 
-/** Source-over of a straight-alpha colour onto an opaque RGBA canvas. */
+/** Source-over of a straight-alpha colour onto a straight-alpha RGBA canvas. */
 function blend(out, i, rgb, alpha) {
   if (alpha <= 0) return;
-  for (let c = 0; c < 3; c++) out[i + c] = Math.round(out[i + c] + (rgb[c] - out[i + c]) * alpha);
+  const da = out[i + 3] / 255;
+  if (da === 1) {
+    // An opaque canvas (every banner): the plain mix, kept as it was so those files do not move.
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round(out[i + c] + (rgb[c] - out[i + c]) * alpha);
+    return;
+  }
+  // A transparent canvas (the logo files): full source-over, alpha included.
+  const oa = alpha + da * (1 - alpha);
+  for (let c = 0; c < 3; c++) out[i + c] = Math.round((rgb[c] * alpha + out[i + c] * da * (1 - alpha)) / oa);
+  out[i + 3] = Math.round(oa * 255);
 }
 
 function stampMark(out, width, height, { left, top, size, ring1, ring2, opacity }) {
@@ -165,15 +174,18 @@ function stampMark(out, width, height, { left, top, size, ring1, ring2, opacity 
  * - `text`: the rest of the wordmark.
  */
 export function renderBannerRgba({ width, height, mark, word, decor = [], bg, text, ring1, ring2 }) {
-  const bgRgb = parseHexColor(bg);
   const textRgb = parseHexColor(text);
   const ringRgb = [textRgb, parseHexColor(ring1), parseHexColor(ring2)];
+  // No `bg` leaves the canvas transparent (the logo files).
   const out = new Uint8Array(width * height * 4);
-  for (let i = 0; i < out.length; i += 4) {
-    out[i] = bgRgb[0];
-    out[i + 1] = bgRgb[1];
-    out[i + 2] = bgRgb[2];
-    out[i + 3] = 255;
+  if (bg) {
+    const bgRgb = parseHexColor(bg);
+    for (let i = 0; i < out.length; i += 4) {
+      out[i] = bgRgb[0];
+      out[i + 1] = bgRgb[1];
+      out[i + 2] = bgRgb[2];
+      out[i + 3] = 255;
+    }
   }
 
   for (const [cx, cy, size] of decor) {
@@ -181,6 +193,8 @@ export function renderBannerRgba({ width, height, mark, word, decor = [], bg, te
   }
   stampMark(out, width, height, { ...mark, ring1, ring2, opacity: 1 });
 
+  // A profile picture is the mark alone.
+  if (!word) return out;
   const half = word.stroke / 2;
   for (const g of layoutWordmark('EXPLOORO', word)) {
     const rgb = ringRgb[g.ring];
@@ -193,6 +207,7 @@ export function renderBannerRgba({ width, height, mark, word, decor = [], bg, te
         for (const part of g.parts) {
           d = Math.min(d, Array.isArray(part) ? segmentDistance(px, py, part) : arcDistance(px, py, part));
         }
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
         blend(out, (y * width + x) * 4, rgb, Math.max(0, Math.min(1, half - d + 0.5)));
       }
     }
