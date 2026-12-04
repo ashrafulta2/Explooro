@@ -48,21 +48,34 @@ function escapeHtml(text) {
 }
 
 /**
- * Draws `text` centred across `png` (bytes, width × height) in a line box that starts at
- * `tagline.top` and is `lineHeight` × `tagline.size` tall; returns the new PNG bytes.
+ * The Instagram story's extra parts: the hint line, a down chevron and the dashed pill that marks
+ * where the link sticker goes. `accent` paints the chevron and the pill, `hintColor` the hint.
  */
-export function drawTagline({ browser, png, width, height, tagline, lineHeight, text, color, fontPath }) {
+function storyHtml(story, { lineHeight, accent, hintColor }) {
+  const left = `calc(50% - ${story.slotWidth / 2}px)`;
+  return `
+<p style="top:${story.hintTop}px;height:${lineHeight * story.hintSize}px;font-size:${story.hintSize}px;color:${hintColor}">${escapeHtml(story.hint)}</p>
+<div style="position:absolute;left:calc(50% - 18px);top:${story.arrowTop}px;width:26px;height:26px;border:solid ${accent};border-width:0 7px 7px 0;border-radius:3px;transform:rotate(45deg)"></div>
+<div style="position:absolute;left:${left};top:${story.slotTop}px;width:${story.slotWidth}px;height:${story.slotHeight}px;box-sizing:border-box;border:5px dashed ${accent};border-radius:${story.slotHeight / 2}px"></div>`;
+}
+
+/**
+ * Draws `text` centred across `png` (bytes, width × height) in a line box that starts at
+ * `tagline.top` and is `lineHeight` × `tagline.size` tall; returns the new PNG bytes. With `story`
+ * it also draws the Instagram story's hint and sticker slot (storyHtml).
+ */
+export function drawTagline({ browser, png, width, height, tagline, lineHeight, text, color, fontPath, story, accent, hintColor }) {
   const dir = mkdtempSync(join(tmpdir(), 'explooro-tagline-'));
   try {
     const font = readFileSync(fontPath).toString('base64');
     const html = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><style>
-@font-face { font-family: 'TaglineBn'; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'TaglineBn'; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 100 900; font-display: block; }
 html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
 body { background: url(data:image/png;base64,${Buffer.from(png).toString('base64')}) no-repeat 0 0 / ${width}px ${height}px; }
 p { position: absolute; left: 0; top: ${tagline.top}px; width: 100%; height: ${lineHeight * tagline.size}px; margin: 0;
   display: flex; align-items: center; justify-content: center;
   font: 600 ${tagline.size}px/1 'TaglineBn', sans-serif; color: ${color}; white-space: nowrap; }
-</style></head><body><p>${escapeHtml(text)}</p></body></html>`;
+</style></head><body><p>${escapeHtml(text)}</p>${story ? storyHtml(story, { lineHeight, accent, hintColor }) : ''}</body></html>`;
     const page = join(dir, 'tagline.html');
     const shot = join(dir, 'shot.png');
     writeFileSync(page, html);
@@ -74,8 +87,9 @@ p { position: absolute; left: 0; top: ${tagline.top}px; width: 100%; height: ${l
       '--no-first-run',
       '--no-default-browser-check',
       `--user-data-dir=${join(dir, 'profile')}`,
-      // WHY: lets the embedded font finish loading before the screenshot is taken.
-      '--virtual-time-budget=3000',
+      // WHY: lets the embedded font finish loading before the screenshot is taken (with
+      // font-display: block, text waits for it). At 3000 one run in about twenty came out different.
+      '--virtual-time-budget=8000',
       `--window-size=${width},${height}`,
       `--screenshot=${shot}`,
       pathToFileURL(page).href,

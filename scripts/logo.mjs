@@ -133,6 +133,9 @@ if (!browser) {
         text: TAGLINE,
         color: look.tagline,
         fontPath: join(PUBLIC_DIR, 'fonts', 'noto-sans-bengali-variable.woff2'),
+        story: cover.story,
+        accent: look.colors.ring1,
+        hintColor: look.colors.text,
       });
       writeFileSync(join(SOCIAL_DIR, file), png);
       console.log(`wrote social/${file} (${cover.width}×${cover.height})`);

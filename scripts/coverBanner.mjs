@@ -87,6 +87,17 @@ export const COVERS = {
     tagSize: 48, tagGap: 50,
     decor: [[150, 190, 96], [200, 1130, 60], [920, 170, 52], [910, 1100, 130]],
   },
+  // WHY its own design (owner, 2026-12-04): Instagram has no swipe-up, only the link sticker, so the
+  // story leaves a marked slot for that sticker under a "tap the link below" hint. Instagram covers
+  // about the top 250 px (progress bar, profile) and the bottom 340 px (reply bar): the lockup,
+  // hint and slot all sit between them.
+  instagramStory: {
+    file: 'instagram-story.png', width: 1080, height: 1920, layout: 'stack', lift: 300,
+    cap: 96, stroke: 20, tracking: 11, markSize: 360, gap: 70,
+    tagSize: 46, tagGap: 46,
+    story: { hint: 'নিচের লিংকে চাপুন', hintTop: 1030, hintSize: 44, arrowTop: 1112, slotTop: 1180, slotWidth: 640, slotHeight: 150 },
+    decor: [[150, 330, 90], [930, 300, 50], [160, 1500, 70], [920, 1480, 110]],
+  },
   vertical: {
     file: 'story-vertical.png', width: 1080, height: 1920, layout: 'stack', lift: 220,
     cap: 92, stroke: 19, tracking: 10, markSize: 380, gap: 76,
