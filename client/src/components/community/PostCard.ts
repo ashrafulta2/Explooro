@@ -19,6 +19,7 @@
 import { el, icon, productTitle } from './dom.ts';
 import { CommentThread } from './CommentThread.ts';
 import { Button } from '../ui/Button.ts';
+import { resolveProductImage } from '../product/ProductCard.ts';
 import { t, getLanguage } from '../../services/i18n.ts';
 import { toast } from '../../services/toast.ts';
 import { formatBdt, formatNumber, formatRelativeTime } from '../../services/format.ts';
@@ -89,11 +90,17 @@ function productRow(post: CommunityPost, { cta = null, note = '' }: { cta?: stri
   const href = `/product/${post.product.ref}`;
   // WHY: the picture lets a reader recognise the product without opening it; no photo falls back to the icon.
   const thumb = el('a', 'cm-product__thumb', null, { href, tabindex: '-1', 'aria-hidden': 'true' });
-  if (post.product.image_url) {
-    thumb.append(el('img', 'cm-product__img', null, { src: post.product.image_url, alt: '', loading: 'lazy' }));
-  } else {
-    thumb.append(icon('package'));
-  }
+  const fallbackImg = resolveProductImage({ ...post.product, image_url: null });
+  const initialSrc = post.product.image_url || fallbackImg;
+  const img = el('img', 'cm-product__img', null, { alt: '', loading: 'lazy' });
+  img.onerror = () => {
+    img.onerror = () => {
+      img.replaceWith(icon('package'));
+    };
+    img.src = fallbackImg;
+  };
+  img.src = initialSrc;
+  thumb.append(img);
   row.append(thumb);
   const text = el('div', 'cm-product__text', [
     el('div', 'cm-product__head', [
@@ -126,7 +133,13 @@ function mediaGallery(post: CommunityPost) {
         src: m.url, controls: true, preload: 'metadata', playsinline: true, 'aria-label': t('community.card.video_label', { name: post.author.name }),
       }));
     } else {
-      wrap.append(el('a', 'cm-media__link', el('img', 'cm-media__item', null, { src: m.url, alt, loading: 'lazy', decoding: 'async' }), {
+      const img = el('img', 'cm-media__item', null, { alt, loading: 'lazy', decoding: 'async' });
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = '/placeholder-product.svg';
+      };
+      img.src = m.url;
+      wrap.append(el('a', 'cm-media__link', img, {
         href: m.url, target: '_blank', rel: 'noopener noreferrer',
       }));
     }
