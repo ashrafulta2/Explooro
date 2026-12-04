@@ -266,6 +266,11 @@ td,
   text-transform: none;
 }
 
+/* The drawn wordmark (services/logoWordmark.ts): its cap height is 0.8em, a capital O's height in
+   the old font, so the "OO" still matches the rings of the mark beside it at every size. */
+.brand-wordmark { display: inline-flex; align-items: center; vertical-align: middle; line-height: 1; }
+.brand-wordmark__svg { display: block; height: 0.8em; width: auto; overflow: visible; }
+
 /* Its "OO" takes the two ring colours of the mark (reset.css picks them per light/dark mode);
    a hand-picked logo colour from Theme Studio (--logo-star) wins over the first. */
 .brand-text__accent,
