@@ -53,7 +53,7 @@ const DECOR_OPACITY = 0.14;
  * (0 points right, π/2 down). Centre lines sit STROKE/2 inside the box, so the painted letter
  * fills it exactly. `probe` is a point on a centre line, where a test can read the letter's colour.
  */
-function glyph(letter) {
+function glyph(letter, CAP, STROKE) {
   const h = STROKE / 2;
   // Letter widths as a share of the cap height, so CAP alone resizes the wordmark.
   const w = (share) => Math.round(CAP * share);
@@ -115,17 +115,22 @@ function arcDistance(px, py, { cx, cy, r, from, to }) {
   );
 }
 
+/** The wordmark's painted width at a cap height and tracking, so a layout can place it before drawing. */
+export function wordmarkWidth({ cap = CAP, stroke = STROKE, tracking = TRACKING } = {}, text = 'EXPLOORO') {
+  return [...text].reduce((sum, letter) => sum + glyph(letter, cap, stroke).width, 0) + tracking * (text.length - 1);
+}
+
 /**
- * Lays out "EXPLOORO" centred on the canvas: [{ x, width, parts, probe, ring }]. `ring` is 1 or 2
- * for the two letters of the "OO", which take the ring colours, and 0 for the rest.
+ * Lays out "EXPLOORO": [{ x, width, parts, probe, ring }]. `ring` is 1 or 2 for the two letters of
+ * the "OO", which take the ring colours, and 0 for the rest. With no `left` it is centred on the
+ * OG canvas.
  */
-export function layoutWordmark(text = 'EXPLOORO') {
-  const glyphs = [...text].map((letter, i) => ({ ...glyph(letter), ring: i === 4 ? 1 : i === 5 ? 2 : 0 }));
-  const total = glyphs.reduce((sum, g) => sum + g.width, 0) + TRACKING * (glyphs.length - 1);
-  let x = Math.round((OG_WIDTH - total) / 2);
+export function layoutWordmark(text = 'EXPLOORO', { cap = CAP, stroke = STROKE, tracking = TRACKING, left } = {}) {
+  const glyphs = [...text].map((letter, i) => ({ ...glyph(letter, cap, stroke), ring: i === 4 ? 1 : i === 5 ? 2 : 0 }));
+  let x = left ?? Math.round((OG_WIDTH - wordmarkWidth({ cap, stroke, tracking }, text)) / 2);
   return glyphs.map((g) => {
     const placed = { ...g, x };
-    x += g.width + TRACKING;
+    x += g.width + tracking;
     return placed;
   });
 }
@@ -136,32 +141,34 @@ function blend(out, i, rgb, alpha) {
   for (let c = 0; c < 3; c++) out[i + c] = Math.round(out[i + c] + (rgb[c] - out[i + c]) * alpha);
 }
 
-function stampMark(out, { left, top, size, ring1, ring2, opacity }) {
+function stampMark(out, width, height, { left, top, size, ring1, ring2, opacity }) {
   const mark = renderLogoRgba({ size, ring1, ring2 });
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const cx = left + x;
       const cy = top + y;
-      if (cx < 0 || cy < 0 || cx >= OG_WIDTH || cy >= OG_HEIGHT) continue;
+      if (cx < 0 || cy < 0 || cx >= width || cy >= height) continue;
       const m = (y * size + x) * 4;
-      blend(out, (cy * OG_WIDTH + cx) * 4, [mark[m], mark[m + 1], mark[m + 2]], (mark[m + 3] / 255) * opacity);
+      blend(out, (cy * width + cx) * 4, [mark[m], mark[m + 1], mark[m + 2]], (mark[m + 3] / 255) * opacity);
     }
   }
 }
 
 /**
- * Paints the banner into opaque RGBA bytes, OG_WIDTH × OG_HEIGHT.
+ * Paints a brand banner of any size into opaque RGBA bytes, width × height: the faint decor marks,
+ * the mark at `mark` ({ left, top, size }) and the wordmark at `word` ({ left, top, cap, stroke,
+ * tracking }). The OG banner and the social covers (scripts/coverBanner.mjs) are both this.
  *
  * - `bg`: the canvas, the theme's darkest working neutral.
  * - `ring1`, `ring2`: the mark's two rings, the colours the top bar paints them with.
  *   The wordmark's "OO" takes the same two colours.
  * - `text`: the rest of the wordmark.
  */
-export function renderOgBannerRgba({ bg, text, ring1, ring2 }) {
+export function renderBannerRgba({ width, height, mark, word, decor = [], bg, text, ring1, ring2 }) {
   const bgRgb = parseHexColor(bg);
   const textRgb = parseHexColor(text);
   const ringRgb = [textRgb, parseHexColor(ring1), parseHexColor(ring2)];
-  const out = new Uint8Array(OG_WIDTH * OG_HEIGHT * 4);
+  const out = new Uint8Array(width * height * 4);
   for (let i = 0; i < out.length; i += 4) {
     out[i] = bgRgb[0];
     out[i + 1] = bgRgb[1];
@@ -169,28 +176,40 @@ export function renderOgBannerRgba({ bg, text, ring1, ring2 }) {
     out[i + 3] = 255;
   }
 
-  for (const [cx, cy, size] of DECOR) {
-    stampMark(out, { left: Math.round(cx - size / 2), top: Math.round(cy - size / 2), size, ring1, ring2, opacity: DECOR_OPACITY });
+  for (const [cx, cy, size] of decor) {
+    stampMark(out, width, height, { left: Math.round(cx - size / 2), top: Math.round(cy - size / 2), size, ring1, ring2, opacity: DECOR_OPACITY });
   }
-  stampMark(out, { left: Math.round((OG_WIDTH - MARK_SIZE) / 2), top: MARK_TOP, size: MARK_SIZE, ring1, ring2, opacity: 1 });
+  stampMark(out, width, height, { ...mark, ring1, ring2, opacity: 1 });
 
-  const half = STROKE / 2;
-  for (const g of layoutWordmark()) {
+  const half = word.stroke / 2;
+  for (const g of layoutWordmark('EXPLOORO', word)) {
     const rgb = ringRgb[g.ring];
-    for (let y = WORD_TOP - 1; y <= WORD_TOP + CAP + 1; y++) {
+    for (let y = word.top - 1; y <= word.top + word.cap + 1; y++) {
       for (let x = g.x - 1; x <= g.x + g.width + 1; x++) {
         // Distance from the pixel centre to the letter's edge; < 0 is inside.
         const px = x + 0.5 - g.x;
-        const py = y + 0.5 - WORD_TOP;
+        const py = y + 0.5 - word.top;
         let d = Infinity;
         for (const part of g.parts) {
           d = Math.min(d, Array.isArray(part) ? segmentDistance(px, py, part) : arcDistance(px, py, part));
         }
-        blend(out, (y * OG_WIDTH + x) * 4, rgb, Math.max(0, Math.min(1, half - d + 0.5)));
+        blend(out, (y * width + x) * 4, rgb, Math.max(0, Math.min(1, half - d + 0.5)));
       }
     }
   }
   return out;
+}
+
+/** Paints the 1200×630 link-preview banner: the mark above the wordmark, both centred. */
+export function renderOgBannerRgba(colors) {
+  return renderBannerRgba({
+    ...colors,
+    width: OG_WIDTH,
+    height: OG_HEIGHT,
+    decor: DECOR,
+    mark: { left: Math.round((OG_WIDTH - MARK_SIZE) / 2), top: MARK_TOP, size: MARK_SIZE },
+    word: { left: Math.round((OG_WIDTH - wordmarkWidth()) / 2), top: WORD_TOP, cap: CAP, stroke: STROKE, tracking: TRACKING },
+  });
 }
 
 /** Where the wordmark and the mark sit, for the test to sample. */

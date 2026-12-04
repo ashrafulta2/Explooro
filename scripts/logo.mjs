@@ -20,7 +20,9 @@
  *                                                        ignores SVG and rounds the corners itself
  *   client/public/og-banner.png                       — 1200×630 link preview (Facebook, WhatsApp, X), the
  *                                                        mark and wordmark painted by scripts/ogBanner.mjs
- *   client/public/manifest.json                       — theme_color (#ffffff) and background_color (--surface-0)
+ *   client/public/social/facebook-cover.png           — 1640×720 Facebook cover, mark and wordmark side by side
+ *   client/public/social/x-cover.png                  — 1500×500 X header (scripts/coverBanner.mjs, both)
+ *   client/public/manifest.json                      — theme_color (#ffffff) and background_color (--surface-0)
  *   client/index.html, client/public/offline.html     — theme-color meta, pre-CSS body and offline page colours
  *                                                        (scripts/pwaColors.mjs); only the hex values change
  *   client/public/icons/brand/{preset-key}.svg        — one per Master Colour preset, prepared for
@@ -40,12 +42,14 @@ import { MASTER_PRESETS, DEFAULT_MASTER_PRESET } from '../client/src/config/mast
 import { buildLogoMarkSvg, buildLogoMaskableSvg, logoColorsFromPalette, logoDarkRingsFromPalette } from '../client/src/services/logoMark.ts';
 import { renderLogoPng, encodePng } from './logoPng.mjs';
 import { renderOgBannerRgba, OG_WIDTH, OG_HEIGHT } from './ogBanner.mjs';
+import { renderCoverRgba, COVERS } from './coverBanner.mjs';
 import { syncPwaColors } from './pwaColors.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'client', 'public');
 const ICONS_DIR = join(PUBLIC_DIR, 'icons');
 const BRAND_DIR = join(ICONS_DIR, 'brand');
+const SOCIAL_DIR = join(PUBLIC_DIR, 'social');
 
 /** { ring1, ring2, bg } for a preset key: the same colours the live mark and favicon get (services/logoTheme.ts). */
 function colorsFor(presetKey) {
@@ -82,17 +86,21 @@ console.log('wrote icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-5
 // in dark mode; the rest of the wordmark is the lightest neutral. All follow a re-seed like the icons.
 const defaultPalette = generatePalette(MASTER_PRESETS[DEFAULT_MASTER_PRESET].master);
 const darkRings = logoDarkRingsFromPalette(defaultPalette);
-writeFileSync(
-  join(PUBLIC_DIR, 'og-banner.png'),
-  encodePng(OG_WIDTH, OG_HEIGHT, renderOgBannerRgba({
-    bg: defaultPalette.neutral[900],
-    ring1: darkRings.ring1,
-    ring2: darkRings.ring2,
-    text: defaultPalette.neutral[0],
-  })),
-);
+const bannerColors = {
+  bg: defaultPalette.neutral[900],
+  ring1: darkRings.ring1,
+  ring2: darkRings.ring2,
+  text: defaultPalette.neutral[0],
+};
+writeFileSync(join(PUBLIC_DIR, 'og-banner.png'), encodePng(OG_WIDTH, OG_HEIGHT, renderOgBannerRgba(bannerColors)));
 
 console.log(`wrote og-banner.png (${OG_WIDTH}×${OG_HEIGHT})`);
+
+mkdirSync(SOCIAL_DIR, { recursive: true });
+for (const [key, cover] of Object.entries(COVERS)) {
+  writeFileSync(join(SOCIAL_DIR, cover.file), encodePng(cover.width, cover.height, renderCoverRgba(key, bannerColors)));
+  console.log(`wrote social/${cover.file} (${cover.width}×${cover.height})`);
+}
 
 // The literal colours a browser needs before any CSS loads: manifest splash and toolbar, the
 // theme-color meta, index.html's pre-CSS body and the offline page.
