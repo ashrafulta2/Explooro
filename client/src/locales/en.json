@@ -6811,8 +6811,8 @@
   "saler_quests": {
     "title": "Explooro Partner Growth Quests & Merchant Podium",
     "subtitle": "Complete daily Explooro partner missions to earn loyalty coins, unlock commission multipliers, and compete on the national leaderboard.",
-    "tab_quests": "🎯 Daily & Weekly Quests",
-    "tab_leaderboard": "🏆 Monthly Explooro Partner Podium",
+    "tab_quests": "Daily & Weekly Quests",
+    "tab_leaderboard": "Monthly Explooro Partner Podium",
     "coin_balance_badge": "Your Loyalty Coin Balance",
     "streak_badge": "Day Daily Streak",
     "btn_claim_reward": "Claim +{{coins}} Coins",
