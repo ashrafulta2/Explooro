@@ -44,6 +44,9 @@ const SCHEMA = [
   { key: 'DATABASE_URL', group: 'database', required: true, type: 'string', secret: true },
   { key: 'DATABASE_POOL_MAX', group: 'database', required: false, type: 'number', default: 10 },
   { key: 'DATABASE_STATEMENT_TIMEOUT_MS', group: 'database', required: false, type: 'number', default: 10000 },
+  // How many months ahead the monthly partitions of audit_logs, ledger_transactions and
+  // ad_impressions are kept ready (services/partitionMaintenance.service.ts, migration 115).
+  { key: 'PARTITION_MONTHS_AHEAD', group: 'database', required: false, type: 'number', default: 3 },
 
   // CACHE / REDIS (2.1)
   { key: 'CACHE_DRIVER', group: 'cache', required: true, type: 'enum', enumValues: ['memory', 'redis'] },
@@ -208,6 +211,7 @@ export function loadEnv(source = process.env) {
       url: grouped.database.DATABASE_URL,
       poolMax: grouped.database.DATABASE_POOL_MAX,
       statementTimeoutMs: grouped.database.DATABASE_STATEMENT_TIMEOUT_MS,
+      partitionMonthsAhead: grouped.database.PARTITION_MONTHS_AHEAD,
     }),
     cache: Object.freeze({
       driver: grouped.cache.CACHE_DRIVER,

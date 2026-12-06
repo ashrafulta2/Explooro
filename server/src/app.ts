@@ -115,6 +115,8 @@ import './jobs/partnerScore.job.ts'; // Registers partner_score with scheduler (
 import './jobs/partnerReward.job.ts'; // Registers partner_reward with scheduler (module: virtual_storefront)
 import './jobs/sampleKit.job.ts'; // Registers sample_kit with scheduler (module: sourcing)
 import './jobs/returnProtection.job.ts'; // Registers return_protection with scheduler (module: sourcing)
+import { registerPartitionMaintenanceJob } from './jobs/partitionMaintenance.job.ts';
+import { ensureMonthlyPartitions } from './services/partitionMaintenance.service.ts';
 import './jobs/deficitRecovery.job.ts'; // Registers deficit_recovery with scheduler (module: returns_engine)
 import adminAnalyticsRoutes from './routes/adminAnalytics.routes.ts';
 import sitemapRoutes from './routes/sitemap.routes.ts';
@@ -300,7 +302,20 @@ export async function buildApp(overrides: Record<string, any> = {}) {
   const stopGrantExpiry = startGrantExpiryScheduler(pool, cache, log, 300000);
 
   // Start distributed scheduler for hourly escrow release & periodic tasks (Prompt 6.2)
+  registerPartitionMaintenanceJob(config.database.partitionMonthsAhead);
   startScheduler(pool, cache, log, { runOnStartup: false });
+
+  // WHY at boot as well as daily: a missing month's partition makes every audited write fail, sign-in
+  // included (migration 115). A failure here is logged, never fatal: the daily job retries.
+  app.addHook('onReady', async () => {
+    try {
+      const result = await ensureMonthlyPartitions(pool, config.database.partitionMonthsAhead);
+      const total = Object.values(result.created).reduce((sum: number, n: number) => sum + n, 0);
+      if (total > 0) log.info?.(`[partitionMaintenance] created ${total} partition(s) at boot: ${JSON.stringify(result.created)}`);
+    } catch (err) {
+      log.warn?.({ err }, '[partitionMaintenance] boot check failed; the daily job will retry');
+    }
+  });
 
   // Gateway credentials saved at /admin/platform/integrations (migration 108). Loaded before the
   // server takes traffic so the first payment already uses them; reloaded on an interval after that.

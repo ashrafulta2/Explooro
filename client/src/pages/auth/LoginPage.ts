@@ -20,6 +20,18 @@ import { Button } from '../../components/ui/Button.ts';
 import { getExplooroLogoSvg, formatExplooroBrandText } from '../../components/ui/icons.ts';
 import type { PageContext } from '../types.ts';
 
+/**
+ * "01711000001", "8801711000001" and "+8801711000001" all become "+8801711000001"; anything else is
+ * returned as typed. WHY: the box's placeholder says 017XXXXXXXX but the API's phone field only
+ * takes +880…, so the number as shown was refused. Mirrors `canonicalBdPhone` in
+ * server/src/repositories/user.repository.ts.
+ */
+export function canonicalBdPhone(raw: string): string {
+  const compact = String(raw ?? '').replace(/[\s()-]/g, '');
+  const match = compact.match(/^(?:\+?880|0)(1[3-9]\d{8})$/);
+  return match ? `+880${match[1]}` : String(raw ?? '').trim();
+}
+
 export default function LoginPage(container: HTMLElement, { query = {}, navigate }: PageContext) {
   container.replaceChildren();
 
@@ -217,15 +229,19 @@ export default function LoginPage(container: HTMLElement, { query = {}, navigate
     errorDiv.style.display = 'none';
     submitBtn.setLoading(true);
 
-    const identifier = identifierInput.value.trim();
-    const isEmail = identifier.includes('@');
+    const typed = identifierInput.value.trim();
+    const isEmail = typed.includes('@');
+    const identifier = isEmail ? typed : canonicalBdPhone(typed);
     const phone = isEmail ? null : identifier;
     const email = isEmail ? identifier : null;
 
     try {
       if (activeTab === 'password') {
         const password = passwordInput.value;
-        const res = await loginWithPassword({ identifier, phone, email, password });
+        // WHY only `identifier`: the server's `phone` field is pattern-checked, so something that is
+        // neither an email nor a valid BD mobile number would come back as a validation error
+        // instead of the plain "Incorrect credentials".
+        const res = await loginWithPassword({ identifier, password });
 
         if (res.twoFactorRequired) {
           navigate(

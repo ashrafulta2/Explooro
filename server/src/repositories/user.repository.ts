@@ -18,6 +18,16 @@ export async function findUserByEmail(db, email) {
   return rows[0] ?? null;
 }
 
+/**
+ * Bangladeshi mobile numbers are stored as "+8801XXXXXXXXX", but people type them the way they
+ * dial: "017…", "88017…", with spaces or dashes. Anything else is returned as typed.
+ */
+export function canonicalBdPhone(raw) {
+  const compact = String(raw ?? '').replace(/[\s()-]/g, '');
+  const match = compact.match(/^(?:\+?880|0)(1[3-9]\d{8})$/);
+  return match ? `+880${match[1]}` : String(raw ?? '').trim();
+}
+
 export async function findUserByIdentifier(db, identifier) {
   if (!identifier) return null;
   const trimmed = identifier.trim();
@@ -25,7 +35,9 @@ export async function findUserByIdentifier(db, identifier) {
   if (isEmail) {
     return findUserByEmail(db, trimmed);
   }
-  return findUserByPhone(db, trimmed);
+  // WHY: the sign-in box says "017XXXXXXXX", yet only "+88017…" matched, so a correct password
+  // typed with the number as shown failed with "Incorrect credentials".
+  return findUserByPhone(db, canonicalBdPhone(trimmed));
 }
 
 export async function findUserById(db, id) {
