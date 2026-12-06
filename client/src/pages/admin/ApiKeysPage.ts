@@ -21,6 +21,7 @@ import {
 } from '../../services/developer.api.ts';
 
 import { Button } from '../../components/ui/Button.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 import { Modal } from '../../components/ui/Modal.ts';
 import { EmptyState } from '../../components/ui/EmptyState.ts';
 import { confirmDialog } from '../../components/ui/ConfirmDialog.ts';
@@ -135,13 +136,13 @@ export default function ApiKeysPage(root: HTMLElement, { navigate }: PageContext
     tabNav.innerHTML = `
       <div class="admin-filter-tabs">
         <button class="admin-filter-tab ${activeTab === 'keys' ? 'admin-filter-tab--active' : ''}" data-tab="keys">
-          🔑 ${t('developer.tab_api_keys')} (${apiKeys.length})
+          <span class="admin-tab-icon" aria-hidden="true">${ICONS.key}</span> ${t('developer.tab_api_keys')} (${apiKeys.length})
         </button>
         <button class="admin-filter-tab ${activeTab === 'webhooks' ? 'admin-filter-tab--active' : ''}" data-tab="webhooks">
-          📡 ${t('developer.tab_webhooks')} (${webhooks.length})
+          <span class="admin-tab-icon" aria-hidden="true">${ICONS.bell}</span> ${t('developer.tab_webhooks')} (${webhooks.length})
         </button>
         <button class="admin-filter-tab ${activeTab === 'widget' ? 'admin-filter-tab--active' : ''}" data-tab="widget">
-          🧩 ${t('developer.tab_widget_studio')}
+          <span class="admin-tab-icon" aria-hidden="true">${ICONS.layout}</span> ${t('developer.tab_widget_studio')}
         </button>
       </div>
     `;

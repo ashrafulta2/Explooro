@@ -17,6 +17,7 @@ import { formatCurrency } from '../../services/format.ts';
 import { toast } from '../../services/toast.ts';
 import { t } from '../../services/i18n.ts';
 import { Modal } from '../../components/ui/Modal.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 import '../../styles/components/cod-recon.css';
 import type { PageContext } from '../types.ts';
 
@@ -794,7 +795,7 @@ export default function CodReconciliationPage(root: HTMLElement, { navigate }: P
               role="tab"
               aria-selected="${activeUploadTab === 'paste'}"
             >
-              📋 ${t('cod.tab_paste_csv')}
+              <span class="admin-tab-icon" aria-hidden="true">${ICONS.clipboard}</span> ${t('cod.tab_paste_csv')}
             </button>
             <button
               type="button"
@@ -803,7 +804,7 @@ export default function CodReconciliationPage(root: HTMLElement, { navigate }: P
               role="tab"
               aria-selected="${activeUploadTab === 'file'}"
             >
-              📁 ${t('cod.tab_upload_file')}
+              <span class="admin-tab-icon" aria-hidden="true">${ICONS.upload}</span> ${t('cod.tab_upload_file')}
             </button>
           </div>
         </div>
