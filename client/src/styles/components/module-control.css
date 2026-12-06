@@ -311,6 +311,24 @@
   cursor: pointer;
 }
 
+.module-control__filter-chips .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.module-control__filter-chips .filter-chip svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.module-row__target-badge svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
 /* Dependency Modal */
 .dep-modal__list {
   display: flex;

@@ -11,6 +11,7 @@ import { openModuleTargetingDrawer } from './ModuleTargetingDrawer.ts';
 import { t, getLanguage } from '../../services/i18n.ts';
 import type { PlatformModule } from './ModuleSettingsDrawer.ts';
 import { formatRelativeTime } from '../../services/format.ts';
+import { ICONS } from '../ui/icons.ts';
 
 export interface ModuleRowOptions {
   module: PlatformModule;
@@ -80,7 +81,9 @@ export function ModuleRow({
     const targetBadge = document.createElement('button');
     targetBadge.type = 'button';
     targetBadge.className = 'module-row__target-badge';
-    targetBadge.innerHTML = `🎯 <span>${t('modules.targeting_badge', { count: ruleCount })}</span>`;
+    // WHY the shared SVG set, not an emoji: an emoji draws in its own colours and size per OS and
+    // ignores the theme, so it stood out next to the switch. These follow currentColor.
+    targetBadge.innerHTML = `${ICONS.target}<span>${t('modules.targeting_badge', { count: ruleCount })}</span>`;
     targetBadge.addEventListener('click', () => {
       openModuleTargetingDrawer({ module, trigger: targetBadge, onSuccess: onRefresh });
     });
@@ -91,7 +94,7 @@ export function ModuleRow({
     addTargetBtn.className = 'module-row__btn-icon';
     addTargetBtn.title = isBn ? 'টার্গেটিং কনফিগার' : 'Configure Targeting';
     addTargetBtn.setAttribute('aria-label', isBn ? 'টার্গেটিং কনফিগার' : 'Configure Targeting');
-    addTargetBtn.textContent = '🎯';
+    addTargetBtn.innerHTML = ICONS.target;
     addTargetBtn.addEventListener('click', () => {
       openModuleTargetingDrawer({ module, trigger: addTargetBtn, onSuccess: onRefresh });
     });
@@ -105,7 +108,7 @@ export function ModuleRow({
     settingsBtn.className = 'module-row__btn-icon';
     settingsBtn.title = t('modules.settings_btn');
     settingsBtn.setAttribute('aria-label', t('modules.settings_btn'));
-    settingsBtn.textContent = '⚙️';
+    settingsBtn.innerHTML = ICONS.platform;
     settingsBtn.addEventListener('click', () => {
       openModuleSettingsDrawer({ module, trigger: settingsBtn, onSuccess: onRefresh });
     });
@@ -120,7 +123,7 @@ export function ModuleRow({
     routeBtn.className = 'module-row__btn-icon';
     routeBtn.title = isBn ? 'সংশ্লিষ্ট পেজে যান' : 'Go to dedicated page';
     routeBtn.setAttribute('aria-label', isBn ? 'সংশ্লিষ্ট পেজে যান' : 'Go to dedicated page');
-    routeBtn.textContent = '↗️';
+    routeBtn.innerHTML = ICONS.external_link;
     actions.append(routeBtn);
   }
 

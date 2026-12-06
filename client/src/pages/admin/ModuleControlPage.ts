@@ -17,6 +17,7 @@ import { t, getLanguage } from '../../services/i18n.ts';
 import { setFlags } from '../../services/featureFlags.ts';
 import { formatCurrency } from '../../services/format.ts';
 import { loadModuleControlStyles } from '../../styles/loadModuleControlStyles.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 import type { PageContext } from '../types.ts';
 
 const GROUP_ORDER = [
@@ -133,7 +134,8 @@ export default function ModuleControlPage(root: HTMLElement, { navigate }: PageC
   const recentChip = document.createElement('button');
   recentChip.type = 'button';
   recentChip.className = 'filter-chip';
-  recentChip.textContent = `🕒 ${t('modules.filter_recently_changed')}`;
+  // WHY SVG, not emoji: the same glyph set as the row buttons below, coloured by the theme.
+  recentChip.innerHTML = `${ICONS.clock}<span>${t('modules.filter_recently_changed')}</span>`;
   recentChip.addEventListener('click', () => {
     filterRecentOnly = !filterRecentOnly;
     recentChip.classList.toggle('filter-chip--active', filterRecentOnly);
@@ -143,7 +145,7 @@ export default function ModuleControlPage(root: HTMLElement, { navigate }: PageC
   const targetedChip = document.createElement('button');
   targetedChip.type = 'button';
   targetedChip.className = 'filter-chip';
-  targetedChip.textContent = `🎯 ${t('modules.filter_has_targeting')}`;
+  targetedChip.innerHTML = `${ICONS.target}<span>${t('modules.filter_has_targeting')}</span>`;
   targetedChip.addEventListener('click', () => {
     filterTargetedOnly = !filterTargetedOnly;
     targetedChip.classList.toggle('filter-chip--active', filterTargetedOnly);
