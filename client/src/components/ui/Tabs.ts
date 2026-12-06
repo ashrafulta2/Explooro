@@ -15,6 +15,8 @@ let tabsSeq = 0;
 export interface TabDef {
   id: string;
   label: string;
+  /** SVG markup from ICONS (components/ui/icons.ts), drawn before the label. Never an emoji. */
+  icon?: string;
   disabled?: boolean;
   /** A small count or tag shown after the label. */
   badge?: string | number;
@@ -131,6 +133,13 @@ export function Tabs({
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-controls', panelId);
     btn.textContent = tab.label;
+    if (tab.icon) {
+      const icon = document.createElement('span');
+      icon.className = 'tab-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = tab.icon;
+      btn.prepend(icon);
+    }
     if (tab.disabled) btn.disabled = true;
     if (tab.badge) {
       const badge = document.createElement('span');

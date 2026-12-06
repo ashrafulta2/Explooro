@@ -795,7 +795,7 @@ export default function CodReconciliationPage(root: HTMLElement, { navigate }: P
               role="tab"
               aria-selected="${activeUploadTab === 'paste'}"
             >
-              <span class="admin-tab-icon" aria-hidden="true">${ICONS.clipboard}</span> ${t('cod.tab_paste_csv')}
+              <span class="tab-icon" aria-hidden="true">${ICONS.clipboard}</span> ${t('cod.tab_paste_csv')}
             </button>
             <button
               type="button"
@@ -804,7 +804,7 @@ export default function CodReconciliationPage(root: HTMLElement, { navigate }: P
               role="tab"
               aria-selected="${activeUploadTab === 'file'}"
             >
-              <span class="admin-tab-icon" aria-hidden="true">${ICONS.upload}</span> ${t('cod.tab_upload_file')}
+              <span class="tab-icon" aria-hidden="true">${ICONS.upload}</span> ${t('cod.tab_upload_file')}
             </button>
           </div>
         </div>

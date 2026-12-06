@@ -31,6 +31,7 @@ import { formatBdt } from '../services/format.ts';
 import { t, getLanguage } from '../services/i18n.ts';
 import { getCurrentUser } from '../services/session.ts';
 import type { PageContext } from './types.ts';
+import { ICONS } from '../components/ui/icons.ts';
 
 // Fallback sample streams for rich, resilient preview in development
 const FALLBACK_DEMO_STREAMS = [
@@ -275,11 +276,11 @@ async function renderStreamDiscoveryList(container, navigate) {
               <span class="tab-count-badge" id="count-live">0</span>
             </button>
             <button class="tab-btn" data-tab="SCHEDULED" role="tab" aria-selected="false">
-              <span>⏰ ${t('live.upcoming') || 'Upcoming'}</span>
+              <span class="tab-icon" aria-hidden="true">${ICONS.calendar}</span><span>${t('live.upcoming') || 'Upcoming'}</span>
               <span class="tab-count-badge" id="count-upcoming">0</span>
             </button>
             <button class="tab-btn" data-tab="ENDED" role="tab" aria-selected="false">
-              <span>🎬 ${t('live.replays') || 'Replays'}</span>
+              <span class="tab-icon" aria-hidden="true">${ICONS.circle_play}</span><span>${t('live.replays') || 'Replays'}</span>
               <span class="tab-count-badge" id="count-ended">0</span>
             </button>
           </div>

@@ -18,6 +18,7 @@ import { openCertificateModal } from '../../components/warranty/CertificateModal
 import { openRegisterWarrantyModal } from '../../components/warranty/RegisterWarrantyModal.ts';
 import { bindBackControl, renderBackLink } from '../../core/navBack.ts';
 import type { PageContext } from '../types.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 
 export default function WarrantyCardsPage(root: HTMLElement, { navigate }: PageContext = {}) {
   const container = document.createElement('div');
@@ -100,15 +101,15 @@ export default function WarrantyCardsPage(root: HTMLElement, { navigate }: PageC
   navTabs.className = 'warranties-tabs';
   navTabs.innerHTML = `
     <button class="warranties-tab-btn warranties-tab-btn--active" data-tab="active">
-      <span>🛡️ ${t('warranty.tab_active')}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.protection}</span><span>${t('warranty.tab_active')}</span>
       <span class="warranties-tab-badge" id="count-active">0</span>
     </button>
     <button class="warranties-tab-btn" data-tab="expired">
-      <span>⏳ ${t('warranty.tab_expired')}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.timer}</span><span>${t('warranty.tab_expired')}</span>
       <span class="warranties-tab-badge" id="count-expired">0</span>
     </button>
     <button class="warranties-tab-btn" data-tab="all">
-      <span>📁 ${t('warranty.tab_all') || 'All Certificates'}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.layers}</span><span>${t('warranty.tab_all') || 'All Certificates'}</span>
       <span class="warranties-tab-badge" id="count-all">0</span>
     </button>
     <button class="warranties-tab-btn" data-tab="claims">

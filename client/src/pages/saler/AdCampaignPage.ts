@@ -221,11 +221,11 @@ export class AdCampaignPage {
         <div class="ad-tabs" role="tablist">
           <button type="button" role="tab" aria-selected="${this.tab === 'store'}"
                   class="ad-tabs__tab ${this.tab === 'store' ? 'ad-tabs__tab--active' : ''}" data-tab="store">
-            <span class="admin-tab-icon" aria-hidden="true">${ICONS.marketing}</span>${isBn ? 'বিজ্ঞাপন স্টোর' : 'Ad Store'}
+            <span class="tab-icon" aria-hidden="true">${ICONS.marketing}</span>${isBn ? 'বিজ্ঞাপন স্টোর' : 'Ad Store'}
           </button>
           <button type="button" role="tab" aria-selected="${this.tab === 'campaigns'}"
                   class="ad-tabs__tab ${this.tab === 'campaigns' ? 'ad-tabs__tab--active' : ''}" data-tab="campaigns">
-            <span class="admin-tab-icon" aria-hidden="true">${ICONS.bar_chart}</span>${isBn ? 'আমার ক্যাম্পেইন' : 'My Campaigns'}
+            <span class="tab-icon" aria-hidden="true">${ICONS.bar_chart}</span>${isBn ? 'আমার ক্যাম্পেইন' : 'My Campaigns'}
             <span class="ad-tabs__count">${this.campaigns.length}</span>
           </button>
         </div>

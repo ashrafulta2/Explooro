@@ -26,6 +26,7 @@ import { CouponCard } from '../../components/customer/CouponCard.ts';
 import { goBack, renderBackLink } from '../../core/navBack.ts';
 import '../../styles/components/customer-coupons.css';
 import type { PageContext } from '../types.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 
 const DEFAULT_FALLBACK_COUPONS = [
   {
@@ -360,11 +361,11 @@ export default function CouponsPage(root: HTMLElement, { navigate }: PageContext
 
   function renderTabs() {
     const tabs = [
-      { id: 'all', label: t('customer_coupons.tab_all'), icon: '🎟️' },
-      { id: 'platform', label: t('customer_coupons.tab_platform'), icon: '🌐' },
-      { id: 'store', label: t('customer_coupons.tab_store'), icon: '🏪' },
-      { id: 'shipping', label: t('customer_coupons.tab_shipping'), icon: '🚚' },
-      { id: 'history', label: t('customer_coupons.tab_history'), icon: '📜' },
+      { id: 'all', label: t('customer_coupons.tab_all'), icon: ICONS.ticket },
+      { id: 'platform', label: t('customer_coupons.tab_platform'), icon: ICONS.localization },
+      { id: 'store', label: t('customer_coupons.tab_store'), icon: ICONS.my_shop },
+      { id: 'shipping', label: t('customer_coupons.tab_shipping'), icon: ICONS.truck },
+      { id: 'history', label: t('customer_coupons.tab_history'), icon: ICONS.clock },
     ];
 
     tabsNav.innerHTML = '';
@@ -373,7 +374,7 @@ export default function CouponsPage(root: HTMLElement, { navigate }: PageContext
       btn.type = 'button';
       btn.className = `coupons-tab-btn ${activeTab === tab.id ? 'coupons-tab-btn--active' : ''}`;
       btn.dataset.tab = tab.id;
-      btn.innerHTML = `<span>${tab.icon}</span> <span>${tab.label}</span>`;
+      btn.innerHTML = `<span class="tab-icon" aria-hidden="true">${tab.icon}</span> <span>${tab.label}</span>`;
       btn.addEventListener('click', () => {
         activeTab = tab.id;
         renderTabs();

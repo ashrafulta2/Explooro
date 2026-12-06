@@ -22,6 +22,7 @@ import { toast } from '../services/toast.ts';
 import { bindBackControl, renderBackLink } from '../core/navBack.ts';
 import '../styles/components/team-purchases.css';
 import type { PageContext } from './types.ts';
+import { ICONS } from '../components/ui/icons.ts';
 
 const DEFAULT_FALLBACK_TEAMS = [
   {
@@ -510,19 +511,19 @@ export class TeamPurchasePage {
             <span class="team-tab-count">${teams.length}</span>
           </button>
           <button class="team-tab-btn ${this.activeFilter === 'active' ? 'team-tab-btn--active' : ''}" data-filter="active">
-            <span>🔥 ${isBn ? 'চলতি' : 'Active'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.trending_up}</span><span>${isBn ? 'চলতি' : 'Active'}</span>
             <span class="team-tab-count">${activeCount}</span>
           </button>
           <button class="team-tab-btn ${this.activeFilter === 'completed' ? 'team-tab-btn--active' : ''}" data-filter="completed">
-            <span>✓ ${isBn ? 'সফল' : 'Completed'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.check_circle}</span><span>${isBn ? 'সফল' : 'Completed'}</span>
             <span class="team-tab-count">${completedCount}</span>
           </button>
           <button class="team-tab-btn ${this.activeFilter === 'expired' ? 'team-tab-btn--active' : ''}" data-filter="expired">
-            <span>⏰ ${isBn ? 'মেয়াদোত্তীর্ণ' : 'Expired'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.timer}</span><span>${isBn ? 'মেয়াদোত্তীর্ণ' : 'Expired'}</span>
             <span class="team-tab-count">${expiredCount}</span>
           </button>
           <button class="team-tab-btn ${this.activeFilter === 'explore' ? 'team-tab-btn--active' : ''}" data-filter="explore">
-            <span>⚡ ${isBn ? 'টিম ডিল খুঁজুন' : 'Explore Deals'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.search}</span><span>${isBn ? 'টিম ডিল খুঁজুন' : 'Explore Deals'}</span>
             <span class="team-tab-count">${this.exploreTeams.length}</span>
           </button>
         </div>
@@ -587,19 +588,19 @@ export class TeamPurchasePage {
             <span class="team-tab-count">${teams.length}</span>
           </button>
           <button class="team-tab-btn" data-filter="active">
-            <span>🔥 ${isBn ? 'চলতি' : 'Active'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.trending_up}</span><span>${isBn ? 'চলতি' : 'Active'}</span>
             <span class="team-tab-count">${activeCount}</span>
           </button>
           <button class="team-tab-btn" data-filter="completed">
-            <span>✓ ${isBn ? 'সফল' : 'Completed'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.check_circle}</span><span>${isBn ? 'সফল' : 'Completed'}</span>
             <span class="team-tab-count">${completedCount}</span>
           </button>
           <button class="team-tab-btn" data-filter="expired">
-            <span>⏰ ${isBn ? 'মেয়াদোত্তীর্ণ' : 'Expired'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.timer}</span><span>${isBn ? 'মেয়াদোত্তীর্ণ' : 'Expired'}</span>
             <span class="team-tab-count">${expiredCount}</span>
           </button>
           <button class="team-tab-btn team-tab-btn--active" data-filter="explore">
-            <span>⚡ ${isBn ? 'টিম ডিল খুঁজুন' : 'Explore Deals'}</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.search}</span><span>${isBn ? 'টিম ডিল খুঁজুন' : 'Explore Deals'}</span>
             <span class="team-tab-count">${explorePools.length}</span>
           </button>
         </div>

@@ -314,24 +314,24 @@ export class ReferralHubPage {
           <button
             class="referral-tab-btn ${this.activeTab === 'tree' ? 'referral-tab-btn--active' : ''}"
             data-tab="tree">
-            🌳 ${t('referrals.tab_tree', 'নেটওয়ার্ক ট্রি')}
+            <span class="tab-icon" aria-hidden="true">${ICONS.network}</span> ${t('referrals.tab_tree', 'নেটওয়ার্ক ট্রি')}
             <span class="referral-tab-badge">${this.tree.length}</span>
           </button>
           <button
             class="referral-tab-btn ${this.activeTab === 'statement' ? 'referral-tab-btn--active' : ''}"
             data-tab="statement">
-            📜 ${t('referrals.tab_statement', 'Commission statement')}
+            <span class="tab-icon" aria-hidden="true">${ICONS.receipt}</span> ${t('referrals.tab_statement', 'Commission statement')}
             <span class="referral-tab-badge">${this.statement.length}</span>
           </button>
           <button
             class="referral-tab-btn ${this.activeTab === 'calc' ? 'referral-tab-btn--active' : ''}"
             data-tab="calc">
-            🧮 ${t('referrals.tab_calc', 'ক্যালকুলেটর ও প্রশ্নোত্তর')}
+            <span class="tab-icon" aria-hidden="true">${ICONS.calculator}</span> ${t('referrals.tab_calc', 'ক্যালকুলেটর ও প্রশ্নোত্তর')}
           </button>
           <button
             class="referral-tab-btn ${this.activeTab === 'qa' ? 'referral-tab-btn--active' : ''}"
             data-tab="qa">
-            🧪 ${t('referrals.tab_qa', 'সিমুলেশন টেস্ট')}
+            <span class="tab-icon" aria-hidden="true">${ICONS.flask}</span> ${t('referrals.tab_qa', 'সিমুলেশন টেস্ট')}
           </button>
         </div>
 

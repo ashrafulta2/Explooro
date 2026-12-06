@@ -224,20 +224,20 @@ export default function SystemHealthPage(root: HTMLElement, { navigate }: PageCo
       <!-- 2. Segmented Section Navigation Tabs -->
       <div class="system-health__tabs" role="tablist">
         <button type="button" class="system-health__tab-btn ${activeTab === 'all' ? 'system-health__tab-btn--active' : ''}" data-tab="all">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.dashboard}</span><span>${isBn ? 'সম্পূর্ণ ওভারভিউ' : 'All Overview'}</span>
+          <span class="tab-icon" aria-hidden="true">${ICONS.dashboard}</span><span>${isBn ? 'সম্পূর্ণ ওভারভিউ' : 'All Overview'}</span>
         </button>
         <button type="button" class="system-health__tab-btn ${activeTab === 'vitals' ? 'system-health__tab-btn--active' : ''}" data-tab="vitals">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.pulse}</span><span>${isBn ? 'এপিআই লেটেন্সি ও ভাইটালস' : 'API Latencies & Vitals'}</span>
+          <span class="tab-icon" aria-hidden="true">${ICONS.pulse}</span><span>${isBn ? 'এপিআই লেটেন্সি ও ভাইটালস' : 'API Latencies & Vitals'}</span>
         </button>
         <button type="button" class="system-health__tab-btn ${activeTab === 'infra' ? 'system-health__tab-btn--active' : ''}" data-tab="infra">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.database}</span><span>${isBn ? 'ডাটাবেজ ও ক্যাশ' : 'Database & Cache'}</span>
+          <span class="tab-icon" aria-hidden="true">${ICONS.database}</span><span>${isBn ? 'ডাটাবেজ ও ক্যাশ' : 'Database & Cache'}</span>
         </button>
         <button type="button" class="system-health__tab-btn ${activeTab === 'scheduler' ? 'system-health__tab-btn--active' : ''}" data-tab="scheduler">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.timer}</span><span>${isBn ? 'শিডিউলার জবস' : 'Scheduler Cron'}</span>
+          <span class="tab-icon" aria-hidden="true">${ICONS.timer}</span><span>${isBn ? 'শিডিউলার জবস' : 'Scheduler Cron'}</span>
           <span class="system-health__tab-badge">${allJobs.length}</span>
         </button>
         <button type="button" class="system-health__tab-btn ${activeTab === 'backups' ? 'system-health__tab-btn--active' : ''}" data-tab="backups">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.protection}</span><span>${isBn ? 'ব্যাকআপ ও রিস্টোর' : 'Backups & DR'}</span>
+          <span class="tab-icon" aria-hidden="true">${ICONS.protection}</span><span>${isBn ? 'ব্যাকআপ ও রিস্টোর' : 'Backups & DR'}</span>
           <span class="system-health__tab-badge">${allBackups.length}</span>
         </button>
       </div>

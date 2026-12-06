@@ -105,10 +105,10 @@ export default function SalerQuestsPage(root: HTMLElement, { navigate }: PageCon
     tabsBar.className = 'flex gap-2 border-b border-subtle pb-2';
     tabsBar.innerHTML = `
       <button class="btn btn--sm ${activeTab === 'quests' ? 'btn--primary font-bold' : 'btn--neutral'} tab-btn" data-tab="quests">
-        <span class="admin-tab-icon" aria-hidden="true">${ICONS.checklist}</span>${t('saler_quests.tab_quests')}
+        <span class="tab-icon" aria-hidden="true">${ICONS.checklist}</span>${t('saler_quests.tab_quests')}
       </button>
       <button class="btn btn--sm ${activeTab === 'leaderboard' ? 'btn--primary font-bold' : 'btn--neutral'} tab-btn" data-tab="leaderboard">
-        <span class="admin-tab-icon" aria-hidden="true">${ICONS.trophy}</span>${t('saler_quests.tab_leaderboard')}
+        <span class="tab-icon" aria-hidden="true">${ICONS.trophy}</span>${t('saler_quests.tab_leaderboard')}
       </button>
     `;
 

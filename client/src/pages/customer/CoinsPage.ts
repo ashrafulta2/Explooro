@@ -19,6 +19,7 @@ import { QuestPanel } from '../../components/gamification/QuestPanel.ts';
 import { goBack, renderBackLink } from '../../core/navBack.ts';
 import '../../styles/components/customer-coins.css';
 import type { PageContext } from '../types.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 
 export class CoinsPage {
   navigate: ((path: string) => void) | null;
@@ -170,7 +171,7 @@ export class CoinsPage {
           <!-- Bottom Conversion Bar -->
           <div class="coins-hero__actions">
             <div class="coins-hero__rate-tip">
-              <span>💡</span>
+              <span class="tab-icon" aria-hidden="true">${ICONS.help_circle}</span>
               <span>${isBn ? 'চেকআউট পেইজে প্রতি ১০০ কয়েনে ১০ টাকা সরাসরি নগদ ছাড় পাবেন (সর্বোচ্চ ২০% পর্যন্ত)' : 'Redeem coins at checkout for ৳10 discount per 100 coins (up to 20% cart total)'}</span>
             </div>
             
@@ -400,7 +401,7 @@ export class CoinsPage {
             type="button"
             class="coins-tab-btn ${this.activeTab === 'quests' ? 'coins-tab-btn--active' : ''}"
             data-tab="quests">
-            <span>🎯</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.checklist}</span>
             <span>${t('gamification.tab_quests')}</span>
             <span class="coins-tab-count">${this.quests.length}</span>
           </button>
@@ -409,7 +410,7 @@ export class CoinsPage {
             type="button"
             class="coins-tab-btn ${this.activeTab === 'history' ? 'coins-tab-btn--active' : ''}"
             data-tab="history">
-            <span>📜</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.clock}</span>
             <span>${t('gamification.tab_history')}</span>
             <span class="coins-tab-count">${this.history.length}</span>
           </button>
@@ -418,7 +419,7 @@ export class CoinsPage {
             type="button"
             class="coins-tab-btn ${this.activeTab === 'faq' ? 'coins-tab-btn--active' : ''}"
             data-tab="faq">
-            <span>💡</span>
+            <span class="tab-icon" aria-hidden="true">${ICONS.help_circle}</span>
             <span>${t('gamification.tab_how_it_works')}</span>
           </button>
         </div>

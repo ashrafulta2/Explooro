@@ -26,6 +26,7 @@ import { bindBackControl, renderBackLink } from '../../core/navBack.ts';
 import { EarnJourney } from '../../components/customer/EarnJourney.ts';
 import { appStore } from '../../state/appStore.ts';
 import type { PageContext } from '../types.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 
 export default function OrdersPage(root: HTMLElement, { navigate }: PageContext = {}) {
   const nav = (url, opts = {}) => {
@@ -70,9 +71,9 @@ export default function OrdersPage(root: HTMLElement, { navigate }: PageContext 
   const tabs = Tabs({
     tabs: [
       { id: 'ALL',        label: t('order_tracking.tab_all') },
-      { id: 'PROCESSING', label: `📦 ${t('order_tracking.tab_processing')}` },
-      { id: 'IN_TRANSIT', label: `🚚 ${t('order_tracking.tab_in_transit')}` },
-      { id: 'DELIVERED',  label: `✓ ${t('order_tracking.tab_delivered')}` },
+      { id: 'PROCESSING', label: t('order_tracking.tab_processing'), icon: ICONS.package },
+      { id: 'IN_TRANSIT', label: t('order_tracking.tab_in_transit'), icon: ICONS.truck },
+      { id: 'DELIVERED',  label: t('order_tracking.tab_delivered'), icon: ICONS.check_circle },
       { id: 'CANCELLED',  label: t('order_tracking.tab_cancelled') },
     ],
     active: currentTab,

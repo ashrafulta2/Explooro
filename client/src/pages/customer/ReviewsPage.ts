@@ -24,6 +24,7 @@ import { openWriteReviewModal } from '../../components/customer/WriteReviewModal
 import { bindBackControl, renderBackLink } from '../../core/navBack.ts';
 import '../../styles/components/customer-reviews.css';
 import type { PageContext } from '../types.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 
 export default function ReviewsPage(root: HTMLElement, { navigate }: PageContext = {}) {
   const nav = (url, opts = {}) => {
@@ -141,15 +142,15 @@ export default function ReviewsPage(root: HTMLElement, { navigate }: PageContext
   tabsBar.className = 'reviews-tabs';
   tabsBar.innerHTML = `
     <button class="reviews-tab-btn ${activeTab === 'pending' ? 'reviews-tab-btn--active' : ''}" data-tab="pending" type="button">
-      <span>📝 ${t('customer_reviews.tab_to_review')}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.content}</span><span>${t('customer_reviews.tab_to_review')}</span>
       <span class="reviews-tab-badge" id="badge-pending">${kpis.pending_count}</span>
     </button>
     <button class="reviews-tab-btn ${activeTab === 'published' ? 'reviews-tab-btn--active' : ''}" data-tab="published" type="button">
-      <span>⭐ ${t('customer_reviews.tab_my_reviews')}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.star}</span><span>${t('customer_reviews.tab_my_reviews')}</span>
       <span class="reviews-tab-badge" id="badge-published">${kpis.total_reviews}</span>
     </button>
     <button class="reviews-tab-btn ${activeTab === 'media' ? 'reviews-tab-btn--active' : ''}" data-tab="media" type="button">
-      <span>🎥 ${t('customer_reviews.tab_ugc_media')}</span>
+      <span class="tab-icon" aria-hidden="true">${ICONS.image}</span><span>${t('customer_reviews.tab_ugc_media')}</span>
       <span class="reviews-tab-badge" id="badge-media">0</span>
     </button>
   `;

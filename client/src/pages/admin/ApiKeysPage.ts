@@ -136,13 +136,13 @@ export default function ApiKeysPage(root: HTMLElement, { navigate }: PageContext
     tabNav.innerHTML = `
       <div class="admin-filter-tabs">
         <button class="admin-filter-tab ${activeTab === 'keys' ? 'admin-filter-tab--active' : ''}" data-tab="keys">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.key}</span> ${t('developer.tab_api_keys')} (${apiKeys.length})
+          <span class="tab-icon" aria-hidden="true">${ICONS.key}</span> ${t('developer.tab_api_keys')} (${apiKeys.length})
         </button>
         <button class="admin-filter-tab ${activeTab === 'webhooks' ? 'admin-filter-tab--active' : ''}" data-tab="webhooks">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.bell}</span> ${t('developer.tab_webhooks')} (${webhooks.length})
+          <span class="tab-icon" aria-hidden="true">${ICONS.bell}</span> ${t('developer.tab_webhooks')} (${webhooks.length})
         </button>
         <button class="admin-filter-tab ${activeTab === 'widget' ? 'admin-filter-tab--active' : ''}" data-tab="widget">
-          <span class="admin-tab-icon" aria-hidden="true">${ICONS.layout}</span> ${t('developer.tab_widget_studio')}
+          <span class="tab-icon" aria-hidden="true">${ICONS.layout}</span> ${t('developer.tab_widget_studio')}
         </button>
       </div>
     `;
