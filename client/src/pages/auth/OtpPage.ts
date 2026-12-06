@@ -12,6 +12,7 @@ import { t } from '../../services/i18n.ts';
 import { toast } from '../../services/toast.ts';
 import { homePathForRoles } from '../../config/navigation.ts';
 import { Button } from '../../components/ui/Button.ts';
+import { appStore } from '../../state/appStore.ts';
 import type { PageContext } from '../types.ts';
 import { getExplooroLogoSvg, formatExplooroBrandText } from '../../components/ui/icons.ts';
 
@@ -31,6 +32,15 @@ export default function OtpPage(container, { query = {}, navigate }: PageContext
    *  step resolves the role's own home. */
   const redirectQuery = explicitRedirect ? `&redirect=${encodeURIComponent(explicitRedirect)}` : '';
   const redirectQueryFirst = explicitRedirect ? `?redirect=${encodeURIComponent(explicitRedirect)}` : '';
+
+  // WHY: while the `otp_login` module is off (migration 114) this page must not offer a sign-in
+  // code at all, so a direct visit goes back to the password form. `?method=otp` is the staff
+  // invitation's path (LoginPage carries it here); the server still refuses any account with a
+  // password (otpLogin.service.ts). The module map is loaded before the router starts (main.ts).
+  if (purpose === 'LOGIN' && query.method !== 'otp' && appStore.get()?.modules?.otp_login !== true) {
+    navigate(`/login${redirectQueryFirst}`, { replace: true });
+    return () => {};
+  }
 
   const wrapper = document.createElement('div');
   wrapper.className = 'auth-container';

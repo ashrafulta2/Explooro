@@ -244,7 +244,7 @@ export default function LoginPage(container: HTMLElement, { query = {}, navigate
           ? `phone=${encodeURIComponent(phone)}`
           : `email=${encodeURIComponent(email)}`;
         navigate(
-          `/auth/otp?${identifierQuery}&purpose=LOGIN${redirectQuery}`
+          `/auth/otp?${identifierQuery}&purpose=LOGIN${forcedOtp ? '&method=otp' : ''}${redirectQuery}`
         );
       }
     } catch (err) {

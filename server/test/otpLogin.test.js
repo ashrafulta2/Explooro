@@ -93,5 +93,12 @@ describe('otp_login wiring', () => {
     const page = read('../../client/src/pages/auth/LoginPage.ts');
     assert.match(page, /query\.method === 'otp'/);
     assert.match(page, /modules\?\.otp_login === true/);
+    assert.match(page, /forcedOtp \? '&method=otp'/, 'carries the staff path on to the code page');
+  });
+
+  test('the code page sends a LOGIN visit back to /login while the switch is off', () => {
+    const page = read('../../client/src/pages/auth/OtpPage.ts');
+    assert.match(page, /purpose === 'LOGIN' && query\.method !== 'otp' && appStore\.get\(\)\?\.modules\?\.otp_login !== true/);
+    assert.match(page, /navigate\(`\/login\$\{redirectQueryFirst\}`, \{ replace: true \}\)/);
   });
 });
