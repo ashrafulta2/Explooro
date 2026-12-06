@@ -25,6 +25,7 @@ import { toast } from '../../services/toast.ts';
 import { showActionResult } from '../../components/guide/ActionResult.ts';
 import { getCurrentUser } from '../../services/session.ts';
 import { Modal } from '../../components/ui/Modal.ts';
+import { ICONS } from '../../components/ui/icons.ts';
 import { ALL_BD_DISTRICTS } from '../../data/bangladeshGeo.ts';
 import { loadAdStoreStyles } from '../../styles/loadAdStoreStyles.ts';
 import type { PageContext } from '../types.ts';
@@ -220,11 +221,11 @@ export class AdCampaignPage {
         <div class="ad-tabs" role="tablist">
           <button type="button" role="tab" aria-selected="${this.tab === 'store'}"
                   class="ad-tabs__tab ${this.tab === 'store' ? 'ad-tabs__tab--active' : ''}" data-tab="store">
-            🛍️ ${isBn ? 'বিজ্ঞাপন স্টোর' : 'Ad Store'}
+            <span class="admin-tab-icon" aria-hidden="true">${ICONS.marketing}</span>${isBn ? 'বিজ্ঞাপন স্টোর' : 'Ad Store'}
           </button>
           <button type="button" role="tab" aria-selected="${this.tab === 'campaigns'}"
                   class="ad-tabs__tab ${this.tab === 'campaigns' ? 'ad-tabs__tab--active' : ''}" data-tab="campaigns">
-            📊 ${isBn ? 'আমার ক্যাম্পেইন' : 'My Campaigns'}
+            <span class="admin-tab-icon" aria-hidden="true">${ICONS.bar_chart}</span>${isBn ? 'আমার ক্যাম্পেইন' : 'My Campaigns'}
             <span class="ad-tabs__count">${this.campaigns.length}</span>
           </button>
         </div>
