@@ -6,6 +6,14 @@
  */
 
 import { t } from '../../services/i18n.ts';
+import { ICONS, ITEM_ICON_NAMES } from '../ui/icons.ts';
+
+// WHY the sidebar's own icon for each tab: a tab and the sidebar item that opens the same page
+// must show the same glyph, and both must be the app's line icons (they follow the theme colour),
+// never emoji, which render in each OS's colour font and look like a different product.
+export function navItemIcon(navKey: string): string {
+  return ICONS[ITEM_ICON_NAMES[navKey] ?? ''] ?? '';
+}
 
 export interface SubnavTab {
   key: string;
@@ -25,13 +33,13 @@ export function FinanceSubnav({ activeKey = 'splits', navigate = null }: SubnavO
   const normalizedActiveKey = String(activeKey || '').replace(/-/g, '_');
 
   const tabs: SubnavTab[] = [
-    { key: 'overview', label: t('finance_subnav.overview'), href: '/admin/finance', icon: '📊' },
-    { key: 'ledger', label: t('finance_subnav.ledger'), href: '/admin/finance/ledger', icon: '📑' },
-    { key: 'escrow', label: t('finance_subnav.escrow'), href: '/admin/finance/escrow', icon: '⏳' },
-    { key: 'payouts', label: t('finance_subnav.payouts'), href: '/admin/finance/payouts', icon: '💸' },
-    { key: 'splits', label: t('finance_subnav.splits'), href: '/admin/finance/splits', icon: '🍰' },
-    { key: 'b2b_escrow', label: t('finance_subnav.b2b_escrow'), href: '/admin/finance/b2b-escrow', icon: '🤝' },
-    { key: 'subscriptions', label: t('finance_subnav.subscriptions'), href: '/admin/finance/subscriptions', icon: '🔁' },
+    { key: 'overview', label: t('finance_subnav.overview'), href: '/admin/finance', icon: navItemIcon('admin.finance.overview') },
+    { key: 'ledger', label: t('finance_subnav.ledger'), href: '/admin/finance/ledger', icon: navItemIcon('admin.finance.ledger') },
+    { key: 'escrow', label: t('finance_subnav.escrow'), href: '/admin/finance/escrow', icon: navItemIcon('admin.finance.escrow') },
+    { key: 'payouts', label: t('finance_subnav.payouts'), href: '/admin/finance/payouts', icon: navItemIcon('admin.finance.payouts') },
+    { key: 'splits', label: t('finance_subnav.splits'), href: '/admin/finance/splits', icon: navItemIcon('admin.finance.splits') },
+    { key: 'b2b_escrow', label: t('finance_subnav.b2b_escrow'), href: '/admin/finance/b2b-escrow', icon: navItemIcon('admin.finance.b2b_escrow') },
+    { key: 'subscriptions', label: t('finance_subnav.subscriptions'), href: '/admin/finance/subscriptions', icon: navItemIcon('admin.finance.subscriptions') },
   ];
 
   const nav = document.createElement('nav');

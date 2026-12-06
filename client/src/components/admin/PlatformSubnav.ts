@@ -19,6 +19,7 @@
  */
 
 import { getLanguage } from '../../services/i18n.ts';
+import { navItemIcon } from './FinanceSubnav.ts';
 import type { SubnavOptions, SubnavTab } from './FinanceSubnav.ts';
 
 export function PlatformSubnav({ activeKey = 'integrations', navigate = null }: SubnavOptions = {}): HTMLElement {
@@ -26,19 +27,19 @@ export function PlatformSubnav({ activeKey = 'integrations', navigate = null }: 
   const normalizedActiveKey = String(activeKey || '').replace(/-/g, '_').toLowerCase();
 
   const tabs: SubnavTab[] = [
-    { key: 'modules', label: isBn ? 'মডিউল টগল' : 'Module Toggles', href: '/admin/platform/modules', icon: '🎛️' },
-    { key: 'pages', label: isBn ? 'পেজ উপলব্ধতা' : 'Page Availability', href: '/admin/platform/pages', icon: '🗂️' },
-    { key: 'theme', label: isBn ? 'থিম স্টুডিও' : 'Theme Studio', href: '/admin/platform/theme', icon: '🎨' },
-    { key: 'integrations', label: isBn ? 'ইন্টিগ্রেশন' : 'Integrations', href: '/admin/platform/integrations', icon: '🔌' },
-    { key: 'apikeys', label: isBn ? 'এপিআই কী' : 'API Keys', href: '/admin/platform/api-keys', icon: '⚡' },
-    { key: 'settings', label: isBn ? 'প্ল্যাটফর্ম সেটিংস' : 'Settings', href: '/admin/platform/settings', icon: '⚙️' },
-    { key: 'language', label: isBn ? 'ভাষা' : 'Language', href: '/admin/platform/language', icon: '🌐' },
-    { key: 'genie', label: isBn ? 'পপআপ ইফেক্ট' : 'Popup Effect', href: '/admin/platform/genie', icon: '✨' },
-    { key: 'delivery', label: isBn ? 'ডেলিভারি চার্জ' : 'Delivery Charge', href: '/admin/platform/delivery', icon: '🚚' },
-    { key: 'operations', label: isBn ? 'ম্যানুয়াল অপারেশন' : 'Manual Operations', href: '/admin/platform/operations', icon: '🧾' },
-    { key: 'legal', label: isBn ? 'আইনি নথি' : 'Legal Documents', href: '/admin/platform/legal', icon: '📜' },
-    { key: 'recommendations', label: isBn ? 'পার্সোনালাইজড ফিড' : 'Personalized Feed', href: '/admin/platform/recommendations', icon: '🎯' },
-    { key: 'guidance', label: isBn ? 'নির্দেশনার ফলাফল' : 'Guided Experience', href: '/admin/platform/guided-experience', icon: '🧭' },
+    { key: 'modules', label: isBn ? 'মডিউল টগল' : 'Module Toggles', href: '/admin/platform/modules', icon: navItemIcon('admin.platform.modules') },
+    { key: 'pages', label: isBn ? 'পেজ উপলব্ধতা' : 'Page Availability', href: '/admin/platform/pages', icon: navItemIcon('admin.platform.pages') },
+    { key: 'theme', label: isBn ? 'থিম স্টুডিও' : 'Theme Studio', href: '/admin/platform/theme', icon: navItemIcon('admin.platform.theme') },
+    { key: 'integrations', label: isBn ? 'ইন্টিগ্রেশন' : 'Integrations', href: '/admin/platform/integrations', icon: navItemIcon('admin.platform.integrations') },
+    { key: 'apikeys', label: isBn ? 'এপিআই কী' : 'API Keys', href: '/admin/platform/api-keys', icon: navItemIcon('admin.platform.apikeys') },
+    { key: 'settings', label: isBn ? 'প্ল্যাটফর্ম সেটিংস' : 'Settings', href: '/admin/platform/settings', icon: navItemIcon('admin.platform.settings') },
+    { key: 'language', label: isBn ? 'ভাষা' : 'Language', href: '/admin/platform/language', icon: navItemIcon('admin.platform.language') },
+    { key: 'genie', label: isBn ? 'পপআপ ইফেক্ট' : 'Popup Effect', href: '/admin/platform/genie', icon: navItemIcon('admin.platform.genie') },
+    { key: 'delivery', label: isBn ? 'ডেলিভারি চার্জ' : 'Delivery Charge', href: '/admin/platform/delivery', icon: navItemIcon('admin.platform.delivery') },
+    { key: 'operations', label: isBn ? 'ম্যানুয়াল অপারেশন' : 'Manual Operations', href: '/admin/platform/operations', icon: navItemIcon('admin.platform.operations') },
+    { key: 'legal', label: isBn ? 'আইনি নথি' : 'Legal Documents', href: '/admin/platform/legal', icon: navItemIcon('admin.platform.legal') },
+    { key: 'recommendations', label: isBn ? 'পার্সোনালাইজড ফিড' : 'Personalized Feed', href: '/admin/platform/recommendations', icon: navItemIcon('admin.platform.recommendations') },
+    { key: 'guidance', label: isBn ? 'নির্দেশনার ফলাফল' : 'Guided Experience', href: '/admin/platform/guided-experience', icon: navItemIcon('admin.platform.guided_experience') },
   ];
 
   const nav = document.createElement('nav');

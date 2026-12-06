@@ -802,9 +802,19 @@
   border-bottom: 2px solid var(--brand);
 }
 
+/* The tab icon is the sidebar's line SVG (navItemIcon), so it takes the tab's text colour:
+   muted at rest, brand when active — the same way the sidebar item's icon behaves. */
 .finance-subnav__tab-icon,
 .platform-subnav__tab-icon {
-  font-size: var(--text-base);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.finance-subnav__tab-icon svg,
+.platform-subnav__tab-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* ==========================================================================

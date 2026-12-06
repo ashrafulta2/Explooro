@@ -14,6 +14,7 @@
 
 import { Button } from '../../components/ui/Button.ts';
 import { Badge } from '../../components/ui/Badge.ts';
+import { navItemIcon } from '../../components/admin/FinanceSubnav.ts';
 import { api } from '../../core/api.ts';
 import { toast } from '../../services/toast.ts';
 import { t, getLanguage } from '../../services/i18n.ts';
@@ -119,13 +120,13 @@ export default function AdminQuestsPage(root: HTMLElement, { navigate }: PageCon
           <button type="button" role="tab" aria-selected="${isCoins}"
             class="platform-subnav__tab quests-tab-btn${isCoins ? ' platform-subnav__tab--active' : ''}"
             data-tab="coins" data-path="/admin/growth/coins">
-            <span class="platform-subnav__tab-icon" aria-hidden="true">🪙</span>
+            <span class="platform-subnav__tab-icon" aria-hidden="true">${navItemIcon('admin.growth.coins')}</span>
             <span class="platform-subnav__tab-label">${isBn ? 'কয়েন নীতিমালা' : 'Coin Policy'}</span>
           </button>
           <button type="button" role="tab" aria-selected="${!isCoins}"
             class="platform-subnav__tab quests-tab-btn${!isCoins ? ' platform-subnav__tab--active' : ''}"
             data-tab="quests" data-path="/admin/growth/quests">
-            <span class="platform-subnav__tab-icon" aria-hidden="true">🎯</span>
+            <span class="platform-subnav__tab-icon" aria-hidden="true">${navItemIcon('admin.growth.quests')}</span>
             <span class="platform-subnav__tab-label">${isBn ? 'কোয়েস্ট ও লিডারবোর্ড' : 'Quests & Leaderboard'}</span>
           </button>
         </div>
