@@ -11,6 +11,7 @@
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import * as authService from '../services/auth.service.ts';
 import * as otpService from '../services/otp.service.ts';
+import { assertOtpPurposeAllowed } from '../services/otpLogin.service.ts';
 import * as referralService from '../services/referral.service.ts';
 import * as legalService from '../services/legal.service.ts';
 import { emailDeliveryAvailable } from '../integrations/email/index.ts';
@@ -147,6 +148,7 @@ export async function login(req, reply) {
 export async function sendOtp(req, reply) {
   const { db, cache, config, smsSender, emailSender } = req.server;
   const { phone, email, purpose } = req.body;
+  await assertOtpPurposeAllowed(db, cache, { purpose, phone, email, context: { percentageSeed: req.ip } });
   const { devCode, expiresInS } = await otpService.sendOtp(db, cache, smsSender, emailSender, {
     phone,
     email,
@@ -165,6 +167,8 @@ export async function verifyOtp(req, reply) {
   const { db, cache, config } = req.server;
   const { phone, email, purpose, code } = req.body;
 
+  // WHY here as well: a code sent before the switch went off must not still sign someone in.
+  await assertOtpPurposeAllowed(db, cache, { purpose, phone, email, context: { percentageSeed: req.ip } });
   await otpService.verifyOtp(db, { phone, email, purpose, code });
 
   if (purpose === 'REGISTER') {

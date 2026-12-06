@@ -55,6 +55,7 @@ shows a stronger warning and names exactly what will stop working, rather than a
 
 | Module | Why it starts off |
 | :--- | :--- |
+| `otp_login` | Added by migration 114 (2026-12-06): the owner wants the sign-in page to offer password only for now. OFF hides the *OTP Sign In* tab and `/auth/send-otp` / `/auth/verify-otp` refuse purpose `LOGIN` (`services/otpLogin.service.ts`), except for an account with no password, i.e. invited staff, whose invitation links to `/login?method=otp`. Other OTP purposes (signup, COD, payout) are unaffected |
 | `customer_verification` | Signup friction kills conversion. `idea proposition.md` §C.3 calls this out explicitly — built in, off by default |
 | `age_verification` | Only meaningful once age-restricted categories exist |
 | `auto_approval` | Human review first. Auto-approval is earned, per category, after the queue is understood |

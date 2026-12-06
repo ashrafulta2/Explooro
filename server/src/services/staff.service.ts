@@ -205,6 +205,9 @@ export async function getStaff(db, id) {
 
 // ── Invitation email ─────────────────────────────────────────────────────────────────────────
 
+// WHY ?method=otp: the sign-in page hides the OTP tab while the `otp_login` module is off, but a
+// new staff member has no password, so the link opens that tab for them (otpLogin.service.ts lets
+// a password-less account through).
 async function sendInvitation(emailSender, config, { email, fullName, roleLabelEn }) {
   const url = config?.core?.publicWebUrl ?? '';
   const subject = 'You have been added to the Explooro admin team';
@@ -212,10 +215,10 @@ async function sendInvitation(emailSender, config, { email, fullName, roleLabelE
     `Hello ${fullName},`,
     '',
     `You have been added to the Explooro admin team as ${roleLabelEn}.`,
-    `Sign in at ${url}/login using the "OTP Sign In" tab with your mobile number. You will be asked to set up two-factor authentication on first sign-in.`,
+    `Sign in at ${url}/login?method=otp using the "OTP Sign In" tab with your mobile number. You will be asked to set up two-factor authentication on first sign-in.`,
     '',
     `আপনাকে এক্সপ্লুরোর অ্যাডমিন টিমে ${roleLabelEn} হিসেবে যুক্ত করা হয়েছে।`,
-    `${url}/login-এ গিয়ে "OTP Sign In" ট্যাবে আপনার মোবাইল নম্বর দিয়ে সাইন ইন করুন। প্রথমবার সাইন-ইনে দুই-স্তর যাচাই সেট করতে হবে।`,
+    `${url}/login?method=otp-এ গিয়ে "OTP Sign In" ট্যাবে আপনার মোবাইল নম্বর দিয়ে সাইন ইন করুন। প্রথমবার সাইন-ইনে দুই-স্তর যাচাই সেট করতে হবে।`,
   ].join('\n');
   await emailSender(email, { subject, text });
 }

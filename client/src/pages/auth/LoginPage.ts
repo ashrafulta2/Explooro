@@ -3,7 +3,8 @@
  *
  * Supports:
  * 1. Password login flow.
- * 2. Phone OTP login flow (requests OTP and transitions to /auth/otp).
+ * 2. Phone OTP login flow (requests OTP and transitions to /auth/otp), only while the `otp_login`
+ *    module is on (migration 114) or the link says `?method=otp` (staff invitations).
  * 3. 2FA challenge interception for staff accounts.
  * 4. Bengali-first copy & accessible 44px touch targets.
  */
@@ -14,6 +15,7 @@ import { t } from '../../services/i18n.ts';
 import { toast } from '../../services/toast.ts';
 import { homePathForRoles } from '../../config/navigation.ts';
 import { appStore } from '../../state/appStore.ts';
+import { subscribeFeatureFlags } from '../../services/featureFlags.ts';
 import { Button } from '../../components/ui/Button.ts';
 import { getExplooroLogoSvg, formatExplooroBrandText } from '../../components/ui/icons.ts';
 import type { PageContext } from '../types.ts';
@@ -64,7 +66,13 @@ export default function LoginPage(container: HTMLElement, { query = {}, navigate
   header.append(brand, title, subtitle);
 
   // Mode Switch Tabs (Password vs OTP)
-  let activeTab = 'password';
+  // WHY `=== true` and not isFeatureEnabled(): that helper reads an unknown module as ON, so the
+  // tab would flash in before GET /modules answers. OTP sign-in is opt-in (it ships OFF).
+  // WHY `?method=otp` also shows it: staff are created without a password and their invitation
+  // links here with it; the server still refuses OTP sign-in to any account that has a password.
+  const forcedOtp = query.method === 'otp';
+  const otpAllowed = () => forcedOtp || appStore.get()?.modules?.otp_login === true;
+  let activeTab = forcedOtp ? 'otp' : 'password';
 
   const tabs = document.createElement('div');
   tabs.className = 'auth-tabs';
@@ -194,6 +202,16 @@ export default function LoginPage(container: HTMLElement, { query = {}, navigate
     updateTabUi();
   });
 
+  /** Hides the whole tab bar while OTP sign-in is off: one tab alone is not a choice. */
+  function applyOtpAvailability() {
+    const allowed = otpAllowed();
+    tabs.hidden = !allowed;
+    // WHY also display: `.auth-tabs { display: flex }` outranks the [hidden] attribute's UA style.
+    tabs.style.display = allowed ? '' : 'none';
+    if (!allowed && activeTab === 'otp') activeTab = 'password';
+    updateTabUi();
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     errorDiv.style.display = 'none';
@@ -254,5 +272,11 @@ export default function LoginPage(container: HTMLElement, { query = {}, navigate
   wrapper.append(card);
   container.append(wrapper);
 
-  return () => {};
+  applyOtpAvailability();
+  // The module map may arrive after this page renders, or change while it is open.
+  const unsubscribeFlags = subscribeFeatureFlags(applyOtpAvailability);
+
+  return () => {
+    unsubscribeFlags();
+  };
 }

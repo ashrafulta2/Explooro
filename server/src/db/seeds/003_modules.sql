@@ -25,6 +25,12 @@ VALUES
    '{"type": "object", "properties": { "mode": { "type": "string", "enum": ["DISABLED", "SOFT", "FULL"], "default": "DISABLED" }, "soft_threshold_amount": { "type": "number", "default": 5000 } } }'::jsonb,
    ARRAY[]::text[]),
 
+  ('otp_login', 'trust', 'Sign in with a one-time code', 'ওয়ান-টাইম কোড দিয়ে সাইন ইন',
+   'Adds an OTP Sign In tab on the sign-in page: a code sent by SMS or email instead of a password. OFF hides the tab and the server refuses OTP sign-in. Registration codes and payment confirmations are not affected.',
+   'সাইন ইন পেজে OTP Sign In ট্যাব যোগ করে: পাসওয়ার্ডের বদলে এসএমএস বা ইমেইলে পাঠানো কোড। বন্ধ থাকলে ট্যাবটি লুকানো থাকে এবং সার্ভার OTP দিয়ে সাইন ইন নেয় না। রেজিস্ট্রেশনের কোড ও পেমেন্ট নিশ্চিতকরণে এর প্রভাব নেই।',
+   false, false, '{}'::jsonb, NULL,
+   ARRAY[]::text[]),
+
   ('age_verification', 'trust', 'Age verification', 'বয়স যাচাই',
    'Date-of-birth and NID check for age-restricted categories.',
    'বয়স-সীমাবদ্ধ ক্যাটেগরির জন্য জন্মতারিখ ও এনআইডি যাচাই।',
